@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دفتر برنامه‌ریزی هوشمند | v2.3</title>
+    <!-- فایل‌های اصلی CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+    <script src="https://unpkg.com/lucide@0.359.0/dist/umd/lucide.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.0.0/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <script>
+        tailwind.config = { 
+            darkMode: 'class', 
+            theme: { 
+                extend: { 
+                    fontFamily: { sans: ['Vazirmatn', 'sans-serif'] } 
+                } 
+            } 
+        };
+    </script>
+    <style>
+        body { font-family: 'Vazirmatn', sans-serif; }
+        [v-cloak] { display: none !important; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        html.dark ::-webkit-scrollbar-thumb { background: #475569; }
+        
+        .grid-line-hour { height: 60px; border-bottom: 1px solid #e2e8f0; position: relative; }
+        html.dark .grid-line-hour { border-bottom-color: #334155; }
+        .grid-slot { height: 15px; cursor: pointer; } /* هر اسلات 15 دقیقه */
+        
+        .no-select { user-select: none; -webkit-user-select: none; }
+        .loading-screen { position: fixed; inset: 0; background: #fff; z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.3s ease; }
+        html.dark .loading-screen { background: #0f172a; }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-200 h-screen flex flex-col overflow-hidden transition-colors duration-200">
+    <div id="loader" class="loading-screen">
+        <div class="flex flex-col items-center gap-3">
+            <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+            <span class="text-xs font-bold text-slate-500">در حال آماده‌سازی نسخه 2.3...</span>
+        </div>
+    </div>
+
+    <div id="app" v-cloak class="flex flex-col h-full relative" :class="{'no-select': isDragging}">
+        
+        <!-- HEADER -->
+        <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-sm z-30 shrink-0 border-b border-slate-200 dark:border-slate-800 px-4 md:px-6 py-2">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center text-white shadow"><i data-lucide="layout-dashboard" class="w-5 h-5"></i></div>
+                    <div>
+                        <h1 class="text-sm md:text-base font-bold bg-gradient-to-l from-indigo-700 to-purple-600 dark:from-indigo-400 dark:to-purple-400 text-transparent bg-clip-text">دفتر برنامه‌ریزی هوشمند v2.3</h1>
+                        <div class="text-[10px] text-slate-500 font-mono">{{ getPersianDate(todayStr) }}</div>
+                    </div>
+                </div>
+
+                <nav class="flex items-center gap-1 overflow-x-auto bg-slate-100 dark:bg-slate-950/50 p-1 rounded-xl">
+                    <button v-for="t in tabs" :key="t.id" @click="currentTab = t.id" :class="['px-3 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5', currentTab === t.id ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white']">
+                        <i :data-lucide="t.icon" class="w-3.5 h-3.5"></i> {{ t.name }}
+                    </button>
+                </nav>
+
+                <div class="flex items-center gap-2">
+                    <div class="hidden sm:flex items-center gap-2 text-[10px] font-bold bg-orange-50 dark:bg-slate-800/80 border border-orange-100 dark:border-slate-700 px-2.5 py-1 rounded-lg">
+                        <span title="استمرار روزانه مطالعه">🔥 {{ streaks.study }} روز</span>
+                        <span class="text-slate-300 dark:text-slate-600">|</span> 
+                        <span title="دستیابی به هدف روزانه">🎯 {{ streaks.target }} تارگت</span>
+                    </div>
+                    <button @click="toggleTheme" class="p-2 bg-slate-100 dark:bg-slate-800 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                        <i v-if="isDark" data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
+                        <i v-else data-lucide="moon" class="w-4 h-4 text-slate-600"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-3 md:p-6 bg-slate-50 dark:bg-slate-950 pb-20">
+            
+            <!-- PLANNER TAB -->
+            <div v-show="currentTab === 'planner'" class="h-full flex flex-col gap-3 min-h-[550px]">
+                <header class="flex justify-between items-center shrink-0">
+                    <div>
+                        <h2 class="font-bold text-base md:text-lg flex items-center gap-1.5">
+                            <i data-lucide="calendar" class="w-4 h-4 text-indigo-500"></i> تقویم و برنامه‌ریزی هفتگی
+                        </h2>
+                        <p class="text-[11px] text-slate-500 mt-0.5">روی ستون‌ها کلیک کرده و بکشید یا دکمه پارت جدید را بزنید.</p>
+                    </div>
+                    <div class="flex gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+                        <button @click="calendarMode = 'grid'" :class="calendarMode === 'grid' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400'" class="px-3 py-1 rounded-lg text-xs font-bold transition">ساعتی</button>
+                        <button @click="calendarMode = 'cards'" :class="calendarMode === 'cards' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400'" class="px-3 py-1 rounded-lg text-xs font-bold transition">لیست روز</button>
+                        <button @click="openTaskModal(todayStr)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded-lg text-xs font-bold flex items-center gap-1 mr-1 shadow-sm transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> پارت
+                        </button>
+                    </div>
+                </header>
+
+                <div class="flex-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col min-h-0">
+                    <!-- Days Header -->
+                    <div class="grid grid-cols-[55px_repeat(7,1fr)] bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-700 shrink-0 select-none">
+                        <div class="py-2.5 text-[10px] text-center font-bold text-slate-400">ساعت</div>
+                        <div v-for="d in weekDays" :key="d.dateStr" class="py-1.5 text-center border-r border-slate-200 dark:border-slate-700/60">
+                            <div class="text-xs font-black" :class="d.dateStr === todayStr ? 'text-indigo-600 dark:text-indigo-400' : ''">{{ d.dayName }}</div>
+                            <div class="text-[9px] text-slate-500 font-mono">{{ d.shortDate }}</div>
+                            <div class="text-[10px] font-bold mt-0.5">
+                                <button @click="editDailyTarget(d.dateStr)" class="hover:bg-indigo-50 dark:hover:bg-slate-700 px-1 rounded text-indigo-500" title="ویرایش هدف روز">🎯{{ getDailyTarget(d.dateStr) }}h</button>
+                                <span class="text-slate-300 mx-0.5">|</span>
+                                <span :class="Number(getDayHrs(d.dateStr)) >= Number(getDailyTarget(d.dateStr)) && Number(getDailyTarget(d.dateStr)) > 0 ? 'text-emerald-500' : 'text-slate-400'">{{ getDayHrs(d.dateStr) }}h</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRID VIEW -->
+                    <div v-if="calendarMode === 'grid'" class="flex-1 overflow-y-auto relative" id="gridContainer">
+                        <div class="grid grid-cols-[55px_repeat(7,1fr)] min-w-[700px] relative">
+                            <!-- Time Column -->
+                            <div class="bg-slate-50 dark:bg-slate-900/30 border-r border-slate-200 dark:border-slate-800 text-center text-[10px] text-slate-400 font-mono">
+                                <div v-for="h in 24" :key="h" class="grid-line-hour pt-1">{{ (h-1).toString().padStart(2,'0') }}:00</div>
+                            </div>
+
+                            <!-- Day Columns -->
+                            <div v-for="d in weekDays" :key="'col-'+d.dateStr" class="border-r border-slate-200 dark:border-slate-800/80 relative" :class="d.dateStr === todayStr ? 'bg-indigo-50/15 dark:bg-indigo-950/20' : ''">
+                                <div v-for="h in 24" :key="h" class="grid-line-hour group">
+                                    <div v-for="q in 4" :key="q" 
+                                         @mousedown="startDrag(d.dateStr, h-1, q-1)" 
+                                         @mouseenter="onDragEnter(d.dateStr, h-1, q-1)"
+                                         @dragover.prevent="dragOverTarget = {date: d.dateStr, h: h-1, q: q-1}"
+                                         @drop="onTaskDrop(d.dateStr)"
+                                         class="grid-slot group-hover:bg-indigo-500/10 transition"></div>
+                                </div>
+
+                                <!-- Drag Preview Box -->
+                                <div v-if="isDragging && dragDate === d.dateStr" class="absolute left-1 right-1 bg-indigo-500/30 border-r-4 border-indigo-600 rounded pointer-events-none z-20 flex p-1" :style="dragBoxStyle">
+                                    <span class="text-[9px] bg-indigo-700 text-white font-mono px-1 rounded h-fit opacity-90">{{ previewTimeRange }}</span>
+                                </div>
+                                
+                                <!-- Tasks in Grid -->
+                                <div v-for="task in getGridTasks(d.dateStr)" :key="task.id" 
+                                     @click="openTaskModal(d.dateStr, '', '', task)"
+                                     draggable="true" 
+                                     @dragstart="onTaskDragStart(task)"
+                                     class="absolute left-1 right-1 rounded-md p-1.5 border shadow-xs overflow-hidden cursor-pointer hover:shadow-md z-10 flex flex-col justify-between group text-[10px] font-bold transition"
+                                     :style="[getGridTaskStyle(task), getTaskTheme(task.subjectId)]" 
+                                     :class="task.done ? 'opacity-50 grayscale line-through' : ''">
+                                    <div>
+                                        <div class="flex justify-between items-center opacity-80 text-[9px] font-mono" dir="ltr">
+                                            <span>{{ task.startTime }} - {{ task.endTime }}</span>
+                                            <div class="hidden group-hover:flex bg-white/95 dark:bg-slate-800 p-0.5 rounded shadow gap-1">
+                                                <button @click.stop="toggleTaskDone(task)" class="text-emerald-600 hover:scale-110" title="تغییر وضعیت"><i data-lucide="check" class="w-3 h-3"></i></button>
+                                                <button @click.stop="deleteTask(task.id)" class="text-rose-500 hover:scale-110" title="حذف"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                                            </div>
+                                        </div>
+                                        <div class="leading-tight mt-1 truncate font-sans">{{ getSubjEmoji(task.subjectId) }} {{ task.title }}</div>
+                                    </div>
+                                    <span v-if="task.priority && task.priority.includes('مهم')" class="text-[8px] text-rose-500">🚨 مهم</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARDS VIEW -->
+                    <div v-else class="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2 p-3 overflow-y-auto">
+                        <div v-for="d in weekDays" :key="'card-'+d.dateStr" class="bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl flex flex-col p-2 min-h-[140px]" @dragover.prevent @drop="onTaskDrop(d.dateStr)">
+                            <div class="text-[11px] font-bold pb-1.5 mb-1 border-b border-slate-200 dark:border-slate-700 flex justify-between">
+                                <span>{{ d.dayName }}</span>
+                                <span class="text-slate-400 font-mono">{{ d.shortDate }}</span>
+                            </div>
+                            <div class="flex-1 space-y-1.5 overflow-y-auto">
+                                <div v-for="task in getDayTasksAll(d.dateStr)" :key="task.id" @click="openTaskModal(d.dateStr, '', '', task)" draggable="true" @dragstart="onTaskDragStart(task)" class="p-2 border rounded-lg cursor-pointer hover:shadow transition text-[10px] relative group" :style="getTaskTheme(task.subjectId)" :class="task.done ? 'opacity-50 line-through' : ''">
+                                    <div class="flex justify-between items-center opacity-75 font-mono text-[9px]" dir="ltr">
+                                        <span>{{ task.isAllDay ? 'All Day' : task.startTime + ' - ' + task.endTime }}</span>
+                                        <button @click.stop="deleteTask(task.id)" class="text-rose-500 opacity-0 group-hover:opacity-100 transition"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                                    </div>
+                                    <div class="font-bold mt-1">{{ getSubjEmoji(task.subjectId) }} {{ task.title }}</div>
+                                </div>
+                                <div v-if="!getDayTasksAll(d.dateStr).length" class="text-center text-[10px] text-slate-400 py-6 border-2 border-dashed rounded-lg border-slate-200 dark:border-slate-700/60">بدون برنامه</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD TAB -->
+            <div v-show="currentTab === 'dashboard'" class="max-w-6xl mx-auto space-y-4">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+                        <span class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-indigo-500"></i> ساعت مطالعه امروز</span>
+                        <span class="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-2">{{ dashStats.hrs }} <span class="text-xs font-bold text-slate-400">ساعت</span></span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+                        <span class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5"><i data-lucide="target" class="w-3.5 h-3.5 text-emerald-500"></i> تعداد تست امروز</span>
+                        <span class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-2">{{ dashStats.tests }} <span class="text-xs font-bold text-slate-400">تست</span></span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+                        <span class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5"><i data-lucide="coffee" class="w-3.5 h-3.5 text-orange-500"></i> زمان استراحت امروز</span>
+                        <span class="text-2xl font-black text-orange-500 mt-2">{{ dashStats.brs }} <span class="text-xs font-bold text-slate-400">ساعت</span></span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+                        <span class="text-[11px] text-slate-500 font-bold flex items-center gap-1.5"><i data-lucide="activity" class="w-3.5 h-3.5 text-rose-500"></i> میانگین کیفیت (۱ تا ۱۰)</span>
+                        <span class="text-2xl font-black text-rose-500 mt-2">{{ dashStats.qlty }}</span>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <!-- Todo Section -->
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col">
+                        <h3 class="text-xs font-bold mb-3 flex items-center gap-2"><i data-lucide="list-todo" class="w-4 h-4 text-indigo-500"></i> فهرست کارها و روتین (Todo)</h3>
+                        <form @submit.prevent="addTodo" class="flex gap-2 mb-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-1.5 rounded-xl">
+                            <input v-model="todoInput" placeholder="کار جدید..." class="flex-1 text-xs bg-transparent outline-none px-2 font-bold min-w-0" required>
+                            <select v-model="todoPrio" class="text-[10px] bg-white dark:bg-slate-800 border dark:border-slate-700 px-2 rounded-lg outline-none font-bold">
+                                <option v-for="p in state.priorities" :key="p" :value="p">{{ p }}</option>
+                            </select>
+                            <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-lg text-xs transition"><i data-lucide="plus" class="w-4 h-4"></i></button>
+                        </form>
+                        <div class="flex-1 max-h-56 overflow-y-auto space-y-1.5 pr-1">
+                            <div v-for="t in sortedTodos" :key="t.id" class="flex items-center gap-2 p-2 bg-slate-50 dark:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-700/50 rounded-xl transition group">
+                                <button @click="t.done = !t.done" class="text-indigo-600 dark:text-indigo-400">
+                                    <i :data-lucide="t.done ? 'check-square' : 'square'" class="w-4 h-4"></i>
+                                </button>
+                                <span class="text-xs flex-1" :class="t.done ? 'line-through opacity-50' : ''">{{ t.text }}</span>
+                                <span class="text-[9px] px-1.5 py-0.5 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-md opacity-80">{{ t.priority }}</span>
+                                <button @click="delTodo(t.id)" class="text-rose-500 opacity-0 group-hover:opacity-100 transition"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                            <div v-if="!state.todos || !state.todos.length" class="text-center text-xs text-slate-400 py-6">کاری تعریف نشده است.</div>
+                        </div>
+                    </div>
+
+                    <!-- Journal / Reflection -->
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col">
+                        <h3 class="text-xs font-bold mb-3 flex items-center gap-2"><i data-lucide="message-circle" class="w-4 h-4 text-emerald-500"></i> ژورنال روزانه و ارزیابی شخصی</h3>
+                        <div class="space-y-3 flex-1 flex flex-col">
+                            <div>
+                                <label class="text-[10px] font-bold text-emerald-600 block mb-1">🎉 دستاوردها و نکات مثبت امروز:</label>
+                                <textarea v-model="state.reflection.positives" class="w-full h-20 p-2.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl resize-none outline-none focus:border-emerald-500" placeholder="مثلاً: حل کامل تست‌های مبحث ژنتیک، بیداری در ساعت ۶ صبح..."></textarea>
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-rose-500 block mb-1">⚠️ چالش‌ها و موانع امروز:</label>
+                                <textarea v-model="state.reflection.negatives" class="w-full h-20 p-2.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl resize-none outline-none focus:border-rose-500" placeholder="مثلاً: اتلاف وقت در فضای مجازی بعدازظهر، خستگی چشم..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TIMER TAB -->
+            <div v-show="currentTab === 'timer'" class="max-w-2xl mx-auto space-y-6 flex flex-col items-center justify-center pt-8">
+                <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-[3rem] shadow-xl w-full aspect-square max-w-[320px] flex flex-col justify-center items-center relative overflow-hidden ring-8 ring-indigo-50 dark:ring-indigo-900/20">
+                    <span class="text-[11px] text-indigo-500 font-bold tracking-[0.2em] mb-4">STUDY STOPWATCH</span>
+                    <div class="text-5xl font-mono font-black tracking-wider" dir="ltr">{{ fmtTime }}</div>
+                    <div class="flex gap-3 mt-8">
+                        <button v-if="!tIsRun" @click="tRun" class="bg-indigo-600 hover:bg-indigo-700 text-white w-14 h-14 flex items-center justify-center rounded-2xl shadow-lg hover:scale-105 transition-transform"><i data-lucide="play" class="w-6 h-6 fill-current ml-0.5"></i></button>
+                        <button v-if="tIsRun" @click="tStop" class="bg-rose-500 hover:bg-rose-600 text-white w-14 h-14 flex items-center justify-center rounded-2xl shadow-lg hover:scale-105 transition-transform"><i data-lucide="square" class="w-6 h-6 fill-current"></i></button>
+                        <button @click="tReset" class="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 w-14 h-14 flex items-center justify-center rounded-2xl hover:bg-slate-200 dark:hover:bg-slate-600 transition"><i data-lucide="rotate-ccw" class="w-6 h-6"></i></button>
+                    </div>
+                </div>
+                <button @click="openLogModal({})" class="text-indigo-600 dark:text-indigo-400 font-bold text-xs underline decoration-dotted hover:opacity-80">+ ثبت دستی پارت انجام‌شده (بدون کرنوگراف)</button>
+            </div>
+
+            <!-- SUBJECTS TAB -->
+            <div v-show="currentTab === 'subjects'" class="max-w-4xl mx-auto">
+                <header class="flex justify-between items-center mb-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+                    <div>
+                        <h2 class="font-bold text-base">مدیریت دروس و سرفصل‌ها</h2>
+                        <p class="text-[10px] text-slate-500">رنگ و سرفصل‌های هر درس را در اینجا شخصی‌سازی کنید.</p>
+                    </div>
+                    <button @click="quickSubj" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1 shadow-xs transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> درس جدید
+                    </button>
+                </header>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div v-for="sub in state.subjects" :key="sub.id" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-xs group">
+                        <div class="flex items-center gap-2 mb-3">
+                            <label class="w-8 h-8 rounded-lg border relative cursor-pointer overflow-hidden shrink-0" title="تغییر رنگ درس">
+                                <div class="absolute inset-0" :style="{ background: sub.color }"></div>
+                                <input type="color" v-model="sub.color" class="opacity-0 absolute inset-0 cursor-pointer">
+                            </label>
+                            <input type="text" v-model="sub.emoji" class="w-8 text-center text-sm border bg-slate-50 dark:bg-slate-900 dark:border-slate-700 rounded-lg h-8">
+                            <input type="text" v-model="sub.name" class="font-bold flex-1 text-sm bg-transparent border-b border-dashed dark:border-slate-700 outline-none focus:border-indigo-500">
+                            <button @click="deleteSubject(sub.id)" class="text-rose-500 opacity-0 group-hover:opacity-100 transition p-1 hover:bg-rose-50 dark:hover:bg-slate-700 rounded-md" title="حذف درس"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-900/50 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                            <div class="text-[10px] font-bold text-slate-400 mb-1.5">مباحث / فصول:</div>
+                            <ul class="space-y-1 max-h-32 overflow-y-auto text-xs font-bold">
+                                <li v-for="c in sub.chapters" :key="c.id" class="flex justify-between items-center py-1 border-b border-slate-200/50 dark:border-slate-800/60 group/item">
+                                    <span class="truncate pr-1 border-r-2" :style="{ borderColor: sub.color }">{{ c.name }}</span>
+                                    <button @click="deleteChapter(sub.id, c.id)" class="text-rose-500 opacity-0 group-hover/item:opacity-100 transition"><i data-lucide="x" class="w-3 h-3"></i></button>
+                                </li>
+                                <li v-if="!sub.chapters || !sub.chapters.length" class="text-[10px] text-slate-400 py-1">سرفصلی ثبت نشده است.</li>
+                            </ul>
+                        </div>
+                        <button @click="quickChp(sub.id)" class="mt-2.5 w-full bg-slate-100 dark:bg-slate-700/60 hover:bg-slate-200 dark:hover:bg-slate-700 py-1.5 rounded-xl text-[11px] font-bold text-slate-600 dark:text-slate-300 transition">+ افزودن مبحث جدید</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LEITNER TAB -->
+            <div v-show="currentTab === 'leitner'" class="max-w-3xl mx-auto space-y-4">
+                <header class="flex justify-between items-center">
+                    <div>
+                        <h2 class="font-bold text-base">جعبه لایتنر هوشمند (۵ مرحله‌ای)</h2>
+                        <p class="text-[10px] text-slate-500">مرور فلش‌کارت‌ها بر مبنای فواصل یادگیری علمی</p>
+                    </div>
+                    <button @click="openCardModal" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1 shadow-xs transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> کارت جدید
+                    </button>
+                </header>
+
+                <!-- Box Count Indicators -->
+                <div class="grid grid-cols-5 gap-2 p-3 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs text-center">
+                    <div v-for="b in 5" :key="b" class="py-1">
+                        <div class="text-[10px] text-slate-400 font-bold">باکس {{ b }}</div>
+                        <div class="text-lg font-black text-indigo-600 dark:text-indigo-400 mt-0.5">{{ leitnerCount(b) }}</div>
+                    </div>
+                </div>
+
+                <!-- Active Card Review Screen -->
+                <div v-if="activeCard" class="bg-white dark:bg-slate-800 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md mt-4 min-h-[300px] flex flex-col justify-between text-center mx-auto max-w-lg">
+                    <div>
+                        <span class="text-[9px] font-mono text-slate-400 border border-slate-200 dark:border-slate-700 rounded-full px-2.5 py-0.5 mx-auto mb-4 inline-block">BOX {{ activeCard.stage }} | باقی‌مانده امروز: {{ dueCards.length }}</span>
+                        <div class="text-base font-extrabold whitespace-pre-wrap mt-2">{{ activeCard.front }}</div>
+                        <img v-if="activeCard.imgF" :src="activeCard.imgF" class="max-h-36 mx-auto rounded-lg border mt-3 object-contain">
+                    </div>
+
+                    <div v-if="!showCardAns" class="pt-6">
+                        <button @click="showCardAns = true" class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs py-2.5 font-bold rounded-xl transition">مشاهده پاسخ کارت</button>
+                    </div>
+
+                    <div v-else class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700 space-y-4">
+                        <div class="text-xs text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-slate-900/60 p-4 border border-emerald-200 dark:border-slate-700 rounded-xl whitespace-pre-wrap text-right leading-relaxed">{{ activeCard.back }}</div>
+                        <img v-if="activeCard.imgB" :src="activeCard.imgB" class="max-h-36 mx-auto rounded-lg border object-contain">
+                        
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <button @click="answerCard(false)" class="text-xs bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-600 font-bold py-2.5 rounded-xl transition">بلد نبودم (برگشت به ۱)</button>
+                            <button @click="answerCard(true)" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-xs transition">حفظ بودم (ارتقاء مرحله)</button>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="py-20 text-center text-slate-400 dark:text-slate-500 text-xs font-bold border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-3xl mt-4">
+                    کارت دیگری برای مرور امروز وجود ندارد! عالی پیش رفتی 🎉
+                </div>
+            </div>
+
+            <!-- ANALYTICS TAB -->
+            <div v-show="currentTab === 'analytics'" class="max-w-6xl mx-auto space-y-4">
+                <!-- Filters Bar -->
+                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-800 flex flex-wrap gap-2 text-xs items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <span class="font-bold opacity-60 text-[11px] ml-1">بازه زمانی:</span>
+                        <button @click="setReport('7days')" :class="fType==='7days' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'" class="px-3 py-1.5 rounded-lg font-bold transition">۷ روزه</button>
+                        <button @click="setReport('30days')" :class="fType==='30days' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'" class="px-3 py-1.5 rounded-lg font-bold transition">ماهانه</button>
+                        <button @click="setReport('all')" :class="fType==='all' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'" class="px-3 py-1.5 rounded-lg font-bold transition">کل تاریخچه</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select v-model="filterSub" @change="build_charts" class="bg-slate-100 dark:bg-slate-700 border-none outline-none font-bold py-1.5 px-3 rounded-lg text-xs cursor-pointer">
+                            <option value="">تمام درس‌ها</option>
+                            <option v-for="s in state.subjects" :key="s.id" :value="s.id">{{ s.name }}</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div v-if="!repHistory.length" class="text-xs font-bold text-center py-12 bg-white dark:bg-slate-800 border rounded-2xl opacity-60">
+                    هیچ داده‌ای در این فیلتر یا تاریخچه ثبت نشده است.
+                </div>
+
+                <!-- Charts Container -->
+                <div v-show="repHistory.length" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-xs md:col-span-2 h-[320px] flex flex-col">
+                        <h3 class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mb-2">روند مطالعه (ساعت) و تعداد تست‌ها</h3>
+                        <div class="flex-1 min-h-0 relative"><canvas id="c-combo"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-xs h-[280px] flex flex-col">
+                        <h3 class="text-xs font-bold mb-2 text-center">سهم زمان مطالعه به تفکیک درس</h3>
+                        <div class="flex-1 min-h-0 relative"><canvas id="c-pie"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl shadow-xs h-[280px] flex flex-col">
+                        <h3 class="text-xs font-bold mb-2 text-center">توزیع ساعات مطالعه در شبانه‌روز</h3>
+                        <div class="flex-1 min-h-0 relative"><canvas id="c-bar"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- History Table -->
+                <div v-if="repHistory.length" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-x-auto">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-xs font-bold">ریز گزارش‌های ثبت‌شده ({{ repHistory.length }} پارت)</h3>
+                        <button @click="limitH = !limitH" class="text-[10px] bg-slate-100 dark:bg-slate-700 px-2.5 py-1 rounded-lg font-bold text-slate-500 dark:text-slate-400">
+                            {{ limitH ? 'نمایش تمام تاریخچه' : 'فقط ۱۰ مورد اخیر' }}
+                        </button>
+                    </div>
+                    <table class="w-full text-xs text-right text-slate-600 dark:text-slate-300 whitespace-nowrap table-auto border-collapse">
+                        <thead class="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="p-2">تاریخ</th>
+                                <th class="p-2">ساعت</th>
+                                <th class="p-2">درس / نوع پارت</th>
+                                <th class="p-2">مدت زمان</th>
+                                <th class="p-2">تست / رتبه کیفیت</th>
+                                <th class="p-2 text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-bold">
+                            <tr v-for="s in (limitH ? repHistory.slice(0, 10) : repHistory)" :key="s.id" class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
+                                <td class="p-2 font-mono text-[11px]" dir="ltr">{{ s.date }}</td>
+                                <td class="p-2 font-mono text-[11px]">{{ s.startTime || '--:--' }}</td>
+                                <td class="p-2">
+                                    <span v-if="s.isBreak" class="text-orange-500 bg-orange-50 dark:bg-orange-950/40 px-2 py-0.5 rounded-md">☕ استراحت: {{ s.type }}</span>
+                                    <span v-else class="text-slate-800 dark:text-white">{{ getSubjectName(s.subjectId) }} <span class="text-[10px] font-normal opacity-70">({{ s.type }})</span></span>
+                                </td>
+                                <td class="p-2"><span class="bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-md">{{ s.duration }} دقیقه</span></td>
+                                <td class="p-2">
+                                    <span v-if="!s.isBreak">{{ s.tests }} تست | کیفیت: {{ s.rating }}/۱۰</span>
+                                    <span v-else class="text-slate-400">-</span>
+                                </td>
+                                <td class="p-2 text-center">
+                                    <button @click="openLogModal(s)" class="text-indigo-500 hover:bg-indigo-50 dark:hover:bg-slate-700 p-1 rounded-md ml-1"><i data-lucide="pen-tool" class="w-3.5 h-3.5"></i></button>
+                                    <button @click="deleteSession(s.id)" class="text-rose-500 hover:bg-rose-50 dark:hover:bg-slate-700 p-1 rounded-md"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div v-show="currentTab === 'settings'" class="max-w-lg mx-auto space-y-4 mt-4">
+                <div class="bg-white dark:bg-slate-800 p-5 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs space-y-4">
+                    <h3 class="font-bold text-sm border-b border-slate-200 dark:border-slate-700 pb-2">پشتیبان‌گیری و دیتابیس لوکال (نسخه ۲.۳)</h3>
+                    
+                    <button @click="downloadJson" class="w-full text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition shadow-sm text-xs">
+                        <i data-lucide="download-cloud" class="w-4 h-4"></i> دانلود فایل پشتیبان دیتابیس (JSON)
+                    </button>
+
+                    <label class="w-full text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 px-4 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 border border-dashed border-indigo-200 dark:border-indigo-800 cursor-pointer text-center transition text-xs">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i> بازیابی اطلاعات از فایل قبلی
+                        <input type="file" @change="uploadJson" accept=".json" hidden>
+                    </label>
+
+                    <div class="pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <button @click="hardReset" class="w-full text-xs font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900 py-2.5 rounded-xl transition">
+                            بازنشانی کامل نرم‌افزار به حالت اولیه (حذف کل اطلاعات ⚠️)
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+        </main>
+
+        <!-- 🔹 مودال‌ها (Modals) 🔹 -->
+
+        <!-- ۱. مودال ثبت/ویرایش تسک در پلنر -->
+        <div v-if="taskModOpen" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="taskModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-sm flex flex-col overflow-hidden border border-slate-200 dark:border-slate-700">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 font-bold flex justify-between items-center text-xs">
+                    <span class="text-indigo-600 dark:text-indigo-400">{{ tkEditingId ? 'ویرایش پارت برنامه‌ریزی' : 'پارت مطالعه جدید' }}</span>
+                    <button @click="taskModOpen=false"><i data-lucide="x" class="w-4 h-4 text-slate-400"></i></button>
+                </div>
+                <div class="p-4 space-y-3">
+                    <input v-model="tkData.title" placeholder="عنوان: مثلاً حل تست ریاضی..." required autofocus class="w-full text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 rounded-xl outline-none focus:border-indigo-500">
+                    
+                    <div class="grid grid-cols-2 gap-2">
+                        <select v-model="tkData.subjectId" class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2 rounded-xl outline-none font-bold">
+                            <option value="">-- بدون درس خاص --</option>
+                            <option v-for="s in state.subjects" :key="s.id" :value="s.id">{{ s.emoji }} {{ s.name }}</option>
+                        </select>
+                        <input type="date" v-model="tkData.date" class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2 rounded-xl font-mono">
+                    </div>
+
+                    <div class="border border-slate-200 dark:border-slate-700 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl space-y-2">
+                        <label class="flex items-center gap-2 cursor-pointer text-xs font-bold">
+                            <input type="checkbox" v-model="tkData.isAllDay" class="accent-indigo-600 rounded">
+                            <span>پارت کلی روز (بدون ساعت دقیق)</span>
+                        </label>
+                        <div v-if="!tkData.isAllDay" class="flex items-center gap-2 font-mono text-xs" dir="ltr">
+                            <input type="time" v-model="tkData.startTime" class="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 p-1.5 rounded-lg text-center font-bold">
+                            <span>تا</span>
+                            <input type="time" v-model="tkData.endTime" class="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 p-1.5 rounded-lg text-center font-bold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-400 mb-1">اولویت:</label>
+                        <select v-model="tkData.priority" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-bold outline-none">
+                            <option value="عادی">⭐ عادی</option>
+                            <option value="مهم">🚨 مهم و ضروری</option>
+                            <option value="تارگت">🎯 هدف اصلی روز</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-700">
+                    <button v-if="tkEditingId" @click="delTPlanner(); taskModOpen=false" class="text-rose-500 text-xs font-bold hover:bg-rose-50 dark:hover:bg-slate-800 p-2 rounded-xl transition">حذف</button>
+                    <span v-else></span>
+                    <button @click="saveTkModal" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition shadow">ذخیره پارت</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ۲. مودال ثبت گزارش کار واقعی (Log Session) -->
+        <div v-if="logModOpen" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="logModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-md flex flex-col border border-slate-200 dark:border-slate-700 shadow-2xl">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-xs">
+                    <span :class="lhData.isBreak ? 'text-orange-500' : 'text-indigo-600 dark:text-indigo-400'">
+                        {{ lhData.id ? 'ویرایش پارت تاریخچه' : 'ثبت گزارش مطالعه / استراحت' }}
+                    </span>
+                    <button @click="logModOpen=false"><i data-lucide="x" class="w-4 h-4 text-slate-400"></i></button>
+                </div>
+
+                <div class="p-4 space-y-3.5">
+                    <!-- حالت درس / استراحت -->
+                    <div class="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl text-xs font-bold">
+                        <button @click="lhData.isBreak=false" class="flex-1 py-1.5 rounded-lg transition" :class="!lhData.isBreak ? 'bg-white dark:bg-slate-700 shadow-xs text-indigo-600 dark:text-indigo-300' : 'text-slate-500'">📚 مطالعه / تست</button>
+                        <button @click="lhData.isBreak=true" class="flex-1 py-1.5 rounded-lg transition" :class="lhData.isBreak ? 'bg-white dark:bg-slate-700 shadow-xs text-orange-500' : 'text-slate-500'">☕ استراحت / زمان آزاد</button>
+                    </div>
+
+                    <!-- فیلدهای مطالعه -->
+                    <div v-if="!lhData.isBreak" class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 block mb-1">درس:</label>
+                                <select v-model="lhData.subjectId" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs rounded-xl font-bold outline-none">
+                                    <option disabled value="">انتخاب درس...</option>
+                                    <option v-for="s in state.subjects" :key="s.id" :value="s.id">{{ s.emoji }} {{ s.name }}</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 block mb-1">نوع پارت:</label>
+                                <select v-model="lhData.type" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs rounded-xl font-bold outline-none">
+                                    <option>مطالعه اولیه / درس‌نامه</option>
+                                    <option>تست‌زنی آموزشی</option>
+                                    <option>تست‌زنی زمان‌دار / سنجشی</option>
+                                    <option>مرور و بازیابی</option>
+                                    <option>آزمون جامع</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 block mb-1">مدت (دقیقه):</label>
+                                <input type="number" v-model.number="lhData.duration" min="5" max="600" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono font-bold text-center rounded-xl">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 block mb-1">تعداد تست:</label>
+                                <input type="number" v-model.number="lhData.tests" min="0" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono font-bold text-center rounded-xl">
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold text-slate-400 block mb-1">کیفیت (۱-۱۰):</label>
+                                <select v-model.number="lhData.rating" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-bold rounded-xl text-center">
+                                    <option v-for="r in 10" :key="r" :value="r">{{ r }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- فیلدهای استراحت -->
+                    <div v-else class="space-y-3">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 block mb-1">علت / نوع استراحت:</label>
+                            <select v-model="lhData.type" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs rounded-xl font-bold outline-none">
+                                <option>استراحت بین پارت‌های درسی</option>
+                                <option>خواب / استراحت نیمروزی</option>
+                                <option>گوشی / وب‌گردی / فضای مجازی</option>
+                                <option>غذا و میان‌وعده</option>
+                                <option>امور بیرون از منزل</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 block mb-1">مدت استراحت (دقیقه):</label>
+                            <input type="number" v-model.number="lhData.duration" min="5" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono font-bold text-center rounded-xl">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100 dark:border-slate-700">
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 block mb-1">تاریخ ثبت:</label>
+                            <input type="date" v-model="lhData.date" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono rounded-xl">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-bold text-slate-400 block mb-1">ساعت شروع:</label>
+                            <input type="time" v-model="lhData.startTime" class="w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono rounded-xl text-center">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 p-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-700">
+                    <button @click="logModOpen=false" class="px-4 py-2 text-xs font-bold text-slate-500">انصراف</button>
+                    <button @click="saveLogData" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-xl transition shadow">ذخیره در تاریخچه</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ۳. مودال افزودن کارت لایتنر -->
+        <div v-if="cardModOpen" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="cardModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-md flex flex-col border border-slate-200 dark:border-slate-700 shadow-2xl">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-xs">
+                    <span class="text-indigo-600 dark:text-indigo-400">افزودن فلش‌کارت لایتنر جدید</span>
+                    <button @click="cardModOpen=false"><i data-lucide="x" class="w-4 h-4 text-slate-400"></i></button>
+                </div>
+                <div class="p-4 space-y-3">
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 block mb-1">روی کارت (پرسش یا فرمول):</label>
+                        <textarea v-model="newCard.front" class="w-full h-20 p-2.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl resize-none outline-none focus:border-indigo-500" placeholder="متن روی کارت..."></textarea>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-slate-400 block mb-1">پشت کارت (پاسخ تشریحی):</label>
+                        <textarea v-model="newCard.back" class="w-full h-20 p-2.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl resize-none outline-none focus:border-indigo-500" placeholder="متن پاسخ..."></textarea>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 p-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-700">
+                    <button @click="cardModOpen=false" class="px-4 py-2 text-xs font-bold text-slate-500">بستن</button>
+                    <button @click="saveNewCard" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2 rounded-xl transition shadow">افزودن به باکس ۱</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- اسکریپت جاوااسکریپت و Vue -->
+    <script>
+        const STORAGE_KEY = "SMART_PLANNER_V2_3_DATA";
+
+        let defaultData = {
+            subjects: [
+                { id: "sub-1", name: "ریاضیات", emoji: "📐", color: "#6366f1", chapters: [{ id: "c1", name: "مثلثات" }] },
+                { id: "sub-2", name: "فیزیک", emoji: "⚡", color: "#0ea5e9", chapters: [{ id: "c2", name: "سینماتیک" }] },
+                { id: "sub-3", name: "شیمی", emoji: "🧪", color: "#f59e0b", chapters: [] },
+                { id: "sub-4", name: "زیست‌شناسی", emoji: "🧬", color: "#10b981", chapters: [] }
+            ],
+            sessions: [],
+            planner: [],
+            leitner: [],
+            todos: [],
+            priorities: ['⭐ عادی', '🚨 مهم و ضروری', '🎯 تارگت روزانه'],
+            reflection: { positives: "", negatives: "" },
+            dailyTargets: {},
+            targets: { dailyHours: 6, dailyTests: 50 }
+        };
+
+        // بارگذاری ایمن داده‌ها
+        let initialData = defaultData;
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("PLANNER_DATA_APP_STUDY_MASTER_AIO_02x") || localStorage.getItem("study_tracker_app_v2");
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (parsed && typeof parsed === 'object') {
+                    initialData = { ...defaultData, ...parsed };
+                }
+            }
+        } catch (e) {
+            console.error("Error reading localStorage", e);
+        }
+
+        const app = Vue.createApp({
+            setup() {
+                const state = Vue.reactive(initialData);
+
+                // ذخیره پیوسته در LocalStorage
+                Vue.watch(state, (val) => {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(val));
+                }, { deep: true });
+
+                const currentTab = Vue.ref("dashboard");
+                const tabs = [
+                    { id: "planner", name: "پلنر هفتگی", icon: "calendar" },
+                    { id: "dashboard", name: "داشبورد روز", icon: "layout-dashboard" },
+                    { id: "timer", name: "کرنومتر مطالعه", icon: "clock" },
+                    { id: "subjects", name: "مدیریت دروس", icon: "book-open" },
+                    { id: "leitner", name: "جعبه لایتنر", icon: "sparkles" },
+                    { id: "analytics", name: "آنالیز و آمار", icon: "bar-chart-2" },
+                    { id: "settings", name: "پشتیبان‌گیری", icon: "settings" }
+                ];
+
+                // به‌روزرسانی آیکون‌های Lucide
+                const updateIcons = () => {
+                    Vue.nextTick(() => {
+                        if (window.lucide) lucide.createIcons();
+                    });
+                };
+
+                Vue.watch(currentTab, (newTab) => {
+                    updateIcons();
+                    if (newTab === 'analytics') {
+                        Vue.nextTick(build_charts);
+                    }
+                });
+
+                // تم تاریک / روشن
+                const isDark = Vue.ref(localStorage.getItem('theme_ui_v23') === 'dark');
+                const toggleTheme = () => {
+                    isDark.value = !isDark.value;
+                    localStorage.setItem('theme_ui_v23', isDark.value ? 'dark' : 'light');
+                    if (isDark.value) document.documentElement.classList.add('dark');
+                    else document.documentElement.classList.remove('dark');
+                    if (currentTab.value === 'analytics') Vue.nextTick(build_charts);
+                };
+
+                const generateId = () => Math.random().toString(36).substring(2, 10);
+                const todayStr = Vue.ref(new Date().toLocaleDateString("en-CA"));
+
+                const getPersianDate = (dateStr) => {
+                    try {
+                        return new Intl.DateTimeFormat("fa-IR", { day: "numeric", month: "long" }).format(new Date(dateStr));
+                    } catch (e) {
+                        return dateStr;
+                    }
+                };
+
+                // روزهای هفته
+                const weekDays = Vue.computed(() => {
+                    let list = [];
+                    let curr = new Date();
+                    // شروع از شنبه در تقویم شمسی/ایرانی
+                    let dayOfWeek = curr.getDay(); // 0 is Sunday, 6 is Saturday
+                    let diffToSaturday = (dayOfWeek === 6) ? 0 : dayOfWeek + 1;
+                    let saturday = new Date(curr);
+                    saturday.setDate(curr.getDate() - diffToSaturday);
+
+                    for (let i = 0; i < 7; i++) {
+                        let d = new Date(saturday);
+                        d.setDate(saturday.getDate() + i);
+                        let dateStr = d.toLocaleDateString("en-CA");
+                        list.push({
+                            dateStr: dateStr,
+                            shortDate: getPersianDate(dateStr),
+                            dayName: new Intl.DateTimeFormat("fa-IR", { weekday: "long" }).format(d)
+                        });
+                    }
+                    return list;
+                });
+
+                // تارگت روزانه
+                const getDailyTarget = (dateStr) => state.dailyTargets[dateStr] || state.targets.dailyHours || 6;
+                const editDailyTarget = (dateStr) => {
+                    const current = getDailyTarget(dateStr);
+                    const promptVal = prompt(`هدف مطالعه برای تاریخ ${dateStr} (چند ساعت؟):`, current);
+                    if (promptVal !== null && !isNaN(Number(promptVal))) {
+                        state.dailyTargets[dateStr] = Number(promptVal);
+                    }
+                };
+                const getDayHrs = (dateStr) => {
+                    const totalMins = state.planner.filter(p => p.date === dateStr).reduce((acc, t) => acc + (Number(t.duration) || 0), 0);
+                    return (totalMins / 60).toFixed(1);
+                };
+
+                // تم‌ها و نمادهای دروس
+                const getSubjEmoji = (sid) => state.subjects.find(s => s.id === sid)?.emoji || '📌';
+                const getSubjectName = (sid) => state.subjects.find(s => s.id === sid)?.name || 'نامشخص';
+                const getTaskTheme = (sid) => {
+                    const s = state.subjects.find(x => x.id === sid);
+                    if (!s || !s.color) return { borderRight: '4px solid #94a3b8', background: '#f8fafc' };
+                    return {
+                        backgroundColor: s.color + '15',
+                        borderRight: `4px solid ${s.color}`,
+                        borderColor: s.color + '30'
+                    };
+                };
+
+                // مدیریت پلنر (Grid & Cards)
+                const calendarMode = Vue.ref("grid");
+                const taskModOpen = Vue.ref(false);
+                const tkEditingId = Vue.ref(null);
+                const tkData = Vue.reactive({
+                    id: "",
+                    title: "",
+                    date: todayStr.value,
+                    startTime: "08:00",
+                    endTime: "09:30",
+                    isAllDay: false,
+                    subjectId: "",
+                    priority: "⭐ عادی",
+                    done: false
+                });
+
+                const openTaskModal = (dt, t1 = "08:00", t2 = "09:30", taskObj = null) => {
+                    if (taskObj) {
+                        tkEditingId.value = taskObj.id;
+                        Object.assign(tkData, JSON.parse(JSON.stringify(taskObj)));
+                    } else {
+                        tkEditingId.value = null;
+                        Object.assign(tkData, {
+                            id: "",
+                            title: "",
+                            date: dt || todayStr.value,
+                            startTime: t1,
+                            endTime: t2,
+                            isAllDay: false,
+                            subjectId: state.subjects[0]?.id || "",
+                            priority: "⭐ عادی",
+                            done: false
+                        });
+                    }
+                    taskModOpen.value = true;
+                    updateIcons();
+                };
+
+                const saveTkModal = () => {
+                    if (!tkData.title.trim()) return;
+                    let duration = 60;
+                    if (!tkData.isAllDay && tkData.startTime && tkData.endTime) {
+                        const [h1, m1] = tkData.startTime.split(":").map(Number);
+                        const [h2, m2] = tkData.endTime.split(":").map(Number);
+                        duration = (h2 * 60 + m2) - (h1 * 60 + m1);
+                        if (duration <= 0) duration = 30;
+                    }
+
+                    if (tkEditingId.value) {
+                        const idx = state.planner.findIndex(p => p.id === tkEditingId.value);
+                        if (idx !== -1) {
+                            state.planner[idx] = { ...tkData, duration, id: tkEditingId.value };
+                        }
+                    } else {
+                        state.planner.push({ ...tkData, duration, id: generateId() });
+                    }
+                    taskModOpen.value = false;
+                    updateIcons();
+                };
+
+                const delTPlanner = () => {
+                    if (tkEditingId.value) {
+                        state.planner = state.planner.filter(p => p.id !== tkEditingId.value);
+                    }
+                };
+
+                const deleteTask = (id) => {
+                    state.planner = state.planner.filter(p => p.id !== id);
+                };
+
+                const toggleTaskDone = (task) => {
+                    task.done = !task.done;
+                    if (task.done) {
+                        if (confirm(`پارت «${task.title}» انجام شد! آیا مایلید در تاریخچه مطالعه نیز ثبت شود؟`)) {
+                            openLogModal({
+                                subjectId: task.subjectId,
+                                type: task.title,
+                                duration: task.duration,
+                                startTime: task.startTime,
+                                date: task.date,
+                                isBreak: false
+                            });
+                        }
+                    }
+                };
+
+                const getDayTasksAll = (dt) => state.planner.filter(p => p.date === dt).sort((a, b) => (a.startTime || "").localeCompare(b.startTime || ""));
+                const getGridTasks = (dt) => state.planner.filter(p => p.date === dt && !p.isAllDay);
+
+                // با هر ساعت 60 پیکسل، هر دقیقه دقیقاً 1 پیکسل است
+                const getGridTaskStyle = (task) => {
+                    const [h, m] = (task.startTime || "00:00").split(":").map(Number);
+                    const topPos = (h * 60 + m);
+                    return {
+                        top: `${topPos}px`,
+                        height: `${Math.max(task.duration || 45, 20)}px`
+                    };
+                };
+
+                // سیستم درگ برای ایجاد بازه زمانی در پلنر
+                const isDragging = Vue.ref(false);
+                const dragDate = Vue.ref(null);
+                const dragStartMin = Vue.ref(0);
+                const dragEndMin = Vue.ref(0);
+
+                const startDrag = (dateStr, hour, quarter) => {
+                    isDragging.value = true;
+                    dragDate.value = dateStr;
+                    dragStartMin.value = hour * 60 + quarter * 15;
+                    dragEndMin.value = dragStartMin.value + 30;
+                };
+
+                const onDragEnter = (dateStr, hour, quarter) => {
+                    if (isDragging.value && dragDate.value === dateStr) {
+                        dragEndMin.value = hour * 60 + (quarter + 1) * 15;
+                    }
+                };
+
+                window.addEventListener("mouseup", () => {
+                    if (isDragging.value) {
+                        isDragging.value = false;
+                        let s = Math.min(dragStartMin.value, dragEndMin.value);
+                        let e = Math.max(dragStartMin.value, dragEndMin.value);
+                        if (e - s < 15) e = s + 30;
+
+                        const formatTime = (mins) => {
+                            const hh = Math.floor(mins / 60).toString().padStart(2, '0');
+                            const mm = (mins % 60).toString().padStart(2, '0');
+                            return `${hh}:${mm}`;
+                        };
+
+                        openTaskModal(dragDate.value, formatTime(s), formatTime(e));
+                        dragDate.value = null;
+                    }
+                });
+
+                const dragBoxStyle = Vue.computed(() => {
+                    let s = Math.min(dragStartMin.value, dragEndMin.value);
+                    let e = Math.max(dragStartMin.value, dragEndMin.value);
+                    return {
+                        top: `${s}px`,
+                        height: `${Math.max(e - s, 20)}px`
+                    };
+                });
+
+                const previewTimeRange = Vue.computed(() => {
+                    let s = Math.min(dragStartMin.value, dragEndMin.value);
+                    let e = Math.max(dragStartMin.value, dragEndMin.value);
+                    const format = (m) => `${Math.floor(m / 60).toString().padStart(2, '0')}:${(m % 60).toString().padStart(2, '0')}`;
+                    return `${format(s)} - ${format(e)}`;
+                });
+
+                // جابجایی کارت با Drag & Drop
+                const draggedTaskId = Vue.ref(null);
+                const dragOverTarget = Vue.reactive({ date: "", h: 0, q: 0 });
+                const onTaskDragStart = (task) => {
+                    draggedTaskId.value = task.id;
+                };
+                const onTaskDrop = (dateStr) => {
+                    if (!draggedTaskId.value) return;
+                    const task = state.planner.find(p => p.id === draggedTaskId.value);
+                    if (task) {
+                        task.date = dateStr;
+                        if (dragOverTarget.h !== undefined) {
+                            const totalM = dragOverTarget.h * 60 + dragOverTarget.q * 15;
+                            const hh = Math.floor(totalM / 60).toString().padStart(2, '0');
+                            const mm = (totalM % 60).toString().padStart(2, '0');
+                            task.startTime = `${hh}:${mm}`;
+                            const endM = totalM + (task.duration || 60);
+                            task.endTime = `${Math.floor(endM / 60).toString().padStart(2, '0')}:${(endM % 60).toString().padStart(2, '0')}`;
+                        }
+                    }
+                    draggedTaskId.value = null;
+                };
+
+                // آمار داشبورد
+                const dashStats = Vue.computed(() => {
+                    const todaySessions = state.sessions.filter(s => s.date === todayStr.value);
+                    const studySessions = todaySessions.filter(s => !s.isBreak);
+                    const breakSessions = todaySessions.filter(s => s.isBreak);
+
+                    const hrs = (studySessions.reduce((acc, s) => acc + (Number(s.duration) || 0), 0) / 60).toFixed(1);
+                    const brs = (breakSessions.reduce((acc, s) => acc + (Number(s.duration) || 0), 0) / 60).toFixed(1);
+                    const tests = studySessions.reduce((acc, s) => acc + (Number(s.tests) || 0), 0);
+                    const ratings = studySessions.map(s => Number(s.rating) || 0).filter(r => r > 0);
+                    const qlty = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : "-";
+
+                    return { hrs, brs, tests, qlty };
+                });
+
+                // استریک (پیوستگی مطالعه)
+                const streaks = Vue.computed(() => {
+                    let studyStreak = 0;
+                    let targetStreak = 0;
+                    let cur = new Date(todayStr.value);
+
+                    while (true) {
+                        let curStr = cur.toLocaleDateString("en-CA");
+                        let hasStudy = state.sessions.some(s => s.date === curStr && !s.isBreak);
+                        if (hasStudy) {
+                            studyStreak++;
+                            cur.setDate(cur.getDate() - 1);
+                        } else {
+                            if (studyStreak === 0 && curStr === todayStr.value) {
+                                cur.setDate(cur.getDate() - 1);
+                            } else {
+                                break;
+                            }
+                        }
+                    }
+
+                    cur = new Date(todayStr.value);
+                    while (true) {
+                        let curStr = cur.toLocaleDateString("en-CA");
+                        let hrs = state.sessions.filter(s => s.date === curStr && !s.isBreak).reduce((acc, s) => acc + (Number(s.duration) || 0), 0) / 60;
+                        let target = getDailyTarget(curStr);
+                        if (hrs >= target && target > 0) {
+                            targetStreak++;
+                            cur.setDate(cur.getDate() - 1);
+                        } else {
+                            if (targetStreak === 0 && curStr === todayStr.value) {
+                                cur.setDate(cur.getDate() - 1);
+                            } else {
+                                break;
+                            }
+                        }
+                    }
+                    return { study: studyStreak, target: targetStreak };
+                });
+
+                // کارها (Todo)
+                const todoInput = Vue.ref("");
+                const todoPrio = Vue.ref(state.priorities[0]);
+                const sortedTodos = Vue.computed(() => {
+                    if (!state.todos) return [];
+                    return [...state.todos].sort((a, b) => Number(a.done) - Number(b.done));
+                });
+                const addTodo = () => {
+                    if (!todoInput.value.trim()) return;
+                    if (!state.todos) state.todos = [];
+                    state.todos.push({
+                        id: generateId(),
+                        text: todoInput.value.trim(),
+                        priority: todoPrio.value,
+                        done: false
+                    });
+                    todoInput.value = "";
+                    updateIcons();
+                };
+                const delTodo = (id) => {
+                    state.todos = state.todos.filter(t => t.id !== id);
+                };
+
+                // کرنوگراف (Timer)
+                const timeSeconds = Vue.ref(0);
+                const tIsRun = Vue.ref(false);
+                let timerInterval = null;
+
+                const fmtTime = Vue.computed(() => {
+                    const h = Math.floor(timeSeconds.value / 3600).toString().padStart(2, '0');
+                    const m = Math.floor((timeSeconds.value % 3600) / 60).toString().padStart(2, '0');
+                    const s = (timeSeconds.value % 60).toString().padStart(2, '0');
+                    return `${h}:${m}:${s}`;
+                });
+
+                const tRun = () => {
+                    tIsRun.value = true;
+                    timerInterval = setInterval(() => { timeSeconds.value++; }, 1000);
+                    updateIcons();
+                };
+                const tStop = () => {
+                    tIsRun.value = false;
+                    clearInterval(timerInterval);
+                    const mins = Math.max(Math.round(timeSeconds.value / 60), 1);
+                    openLogModal({ duration: mins });
+                    updateIcons();
+                };
+                const tReset = () => {
+                    tIsRun.value = false;
+                    clearInterval(timerInterval);
+                    timeSeconds.value = 0;
+                    updateIcons();
+                };
+
+                // مودال ثبت گزارش (Log Modal)
+                const logModOpen = Vue.ref(false);
+                const lhData = Vue.reactive({
+                    id: null,
+                    isBreak: false,
+                    subjectId: "",
+                    type: "مطالعه اولیه / درس‌نامه",
+                    date: todayStr.value,
+                    startTime: "10:00",
+                    duration: 60,
+                    tests: 0,
+                    rating: 8
+                });
+
+                const openLogModal = (preset = {}) => {
+                    const now = new Date();
+                    const curTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                    Object.assign(lhData, {
+                        id: null,
+                        isBreak: false,
+                        subjectId: state.subjects[0]?.id || "",
+                        type: "مطالعه اولیه / درس‌نامه",
+                        date: todayStr.value,
+                        startTime: curTime,
+                        duration: 60,
+                        tests: 0,
+                        rating: 8,
+                        ...preset
+                    });
+                    logModOpen.value = true;
+                    updateIcons();
+                };
+
+                const saveLogData = () => {
+                    if (!lhData.isBreak && !lhData.subjectId) {
+                        alert("لطفاً درس مورد نظر را انتخاب کنید.");
+                        return;
+                    }
+                    const payload = JSON.parse(JSON.stringify(lhData));
+                    if (payload.id) {
+                        const idx = state.sessions.findIndex(s => s.id === payload.id);
+                        if (idx !== -1) state.sessions[idx] = payload;
+                    } else {
+                        payload.id = generateId();
+                        state.sessions.unshift(payload);
+                    }
+                    logModOpen.value = false;
+                    if (currentTab.value === 'analytics') Vue.nextTick(build_charts);
+                    updateIcons();
+                };
+
+                const deleteSession = (id) => {
+                    if (confirm("آیا از حذف این گزارش مطمئن هستید؟")) {
+                        state.sessions = state.sessions.filter(s => s.id !== id);
+                        if (currentTab.value === 'analytics') Vue.nextTick(build_charts);
+                    }
+                };
+
+                // مدیریت دروس
+                const quickSubj = () => {
+                    const name = prompt("نام درس جدید:");
+                    if (name && name.trim()) {
+                        const colors = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#8b5cf6", "#06b6d4"];
+                        state.subjects.push({
+                            id: generateId(),
+                            name: name.trim(),
+                            emoji: "📚",
+                            color: colors[Math.floor(Math.random() * colors.length)],
+                            chapters: []
+                        });
+                        updateIcons();
+                    }
+                };
+                const deleteSubject = (id) => {
+                    if (confirm("با حذف درس، تمام مباحث آن نیز حذف می‌شوند. ادامه می‌دهید؟")) {
+                        state.subjects = state.subjects.filter(s => s.id !== id);
+                    }
+                };
+                const quickChp = (subId) => {
+                    const name = prompt("عنوان مبحث جدید:");
+                    if (name && name.trim()) {
+                        const sub = state.subjects.find(s => s.id === subId);
+                        if (sub) {
+                            if (!sub.chapters) sub.chapters = [];
+                            sub.chapters.push({ id: generateId(), name: name.trim() });
+                            updateIcons();
+                        }
+                    }
+                };
+                const deleteChapter = (subId, chId) => {
+                    const sub = state.subjects.find(s => s.id === subId);
+                    if (sub) {
+                        sub.chapters = sub.chapters.filter(c => c.id !== chId);
+                    }
+                };
+
+                // سیستم جعبه لایتنر (Leitner 5-Box)
+                const cardModOpen = Vue.ref(false);
+                const showCardAns = Vue.ref(false);
+                const newCard = Vue.reactive({ front: "", back: "" });
+
+                const leitnerCount = (stage) => state.leitner.filter(c => c.stage === stage).length;
+                const dueCards = Vue.computed(() => {
+                    return state.leitner.filter(c => c.stage <= 5 && (!c.nextReview || c.nextReview <= todayStr.value));
+                });
+                const activeCard = Vue.computed(() => dueCards.value[0] || null);
+
+                const openCardModal = () => {
+                    newCard.front = "";
+                    newCard.back = "";
+                    cardModOpen.value = true;
+                    updateIcons();
+                };
+
+                const saveNewCard = () => {
+                    if (!newCard.front.trim() || !newCard.back.trim()) return;
+                    state.leitner.push({
+                        id: generateId(),
+                        front: newCard.front.trim(),
+                        back: newCard.back.trim(),
+                        stage: 1,
+                        nextReview: todayStr.value
+                    });
+                    cardModOpen.value = false;
+                    updateIcons();
+                };
+
+                const answerCard = (known) => {
+                    if (!activeCard.value) return;
+                    const c = activeCard.value;
+                    showCardAns.value = false;
+                    let nextD = new Date();
+
+                    if (known) {
+                        c.stage = Math.min(c.stage + 1, 6);
+                        const intervals = [1, 2, 4, 7, 15, 30];
+                        nextD.setDate(nextD.getDate() + (intervals[c.stage - 1] || 1));
+                    } else {
+                        c.stage = 1;
+                        nextD.setDate(nextD.getDate() + 1);
+                    }
+                    c.nextReview = nextD.toLocaleDateString("en-CA");
+                };
+
+                // آنالیز و نمودارها
+                const fType = Vue.ref("30days");
+                const filterSub = Vue.ref("");
+                const limitH = Vue.ref(true);
+
+                const setReport = (type) => {
+                    fType.value = type;
+                    Vue.nextTick(build_charts);
+                };
+
+                const repHistory = Vue.computed(() => {
+                    let list = [...state.sessions];
+                    const now = new Date();
+
+                    if (fType.value === "7days") {
+                        const targetD = new Date();
+                        targetD.setDate(now.getDate() - 7);
+                        const dStr = targetD.toLocaleDateString("en-CA");
+                        list = list.filter(s => s.date >= dStr);
+                    } else if (fType.value === "30days") {
+                        const targetD = new Date();
+                        targetD.setDate(now.getDate() - 30);
+                        const dStr = targetD.toLocaleDateString("en-CA");
+                        list = list.filter(s => s.date >= dStr);
+                    }
+
+                    if (filterSub.value) {
+                        list = list.filter(s => s.subjectId === filterSub.value);
+                    }
+
+                    return list.sort((a, b) => b.date.localeCompare(a.date));
+                });
+
+                let chartInstances = {};
+
+                const build_charts = () => {
+                    if (typeof Chart === 'undefined') return;
+                    Object.values(chartInstances).forEach(c => c && c.destroy());
+
+                    const textColor = isDark.value ? '#cbd5e1' : '#475569';
+                    const gridColor = isDark.value ? '#334155' : '#e2e8f0';
+
+                    Chart.defaults.color = textColor;
+                    Chart.defaults.borderColor = gridColor;
+
+                    // ۱. تجمیع روزانه ساعت و تست
+                    let dailyData = {};
+                    repHistory.value.forEach(s => {
+                        if (!s.isBreak) {
+                            if (!dailyData[s.date]) dailyData[s.date] = { hrs: 0, tests: 0 };
+                            dailyData[s.date].hrs += (Number(s.duration) || 0) / 60;
+                            dailyData[s.date].tests += Number(s.tests) || 0;
+                        }
+                    });
+
+                    const sortedDates = Object.keys(dailyData).sort();
+                    const comboLabels = sortedDates.map(d => getPersianDate(d));
+
+                    const comboCtx = document.getElementById("c-combo");
+                    if (comboCtx && sortedDates.length) {
+                        chartInstances.combo = new Chart(comboCtx, {
+                            type: 'line',
+                            data: {
+                                labels: comboLabels,
+                                datasets: [
+                                    {
+                                        label: 'ساعت مطالعه',
+                                        data: sortedDates.map(d => dailyData[d].hrs.toFixed(1)),
+                                        borderColor: '#6366f1',
+                                        backgroundColor: '#6366f120',
+                                        fill: true,
+                                        yAxisID: 'y'
+                                    },
+                                    {
+                                        label: 'تعداد تست',
+                                        data: sortedDates.map(d => dailyData[d].tests),
+                                        borderColor: '#10b981',
+                                        backgroundColor: '#10b981',
+                                        type: 'bar',
+                                        yAxisID: 'y1'
+                                    }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: {
+                                    y: { type: 'linear', position: 'right', title: { display: true, text: 'ساعت' } },
+                                    y1: { type: 'linear', position: 'left', grid: { drawOnChartArea: false }, title: { display: true, text: 'تست' } }
+                                }
+                            }
+                        });
+                    }
+
+                    // ۲. نمودار سهم دروس (Doughnut)
+                    let subjectHours = {};
+                    repHistory.value.filter(s => !s.isBreak).forEach(s => {
+                        const name = getSubjectName(s.subjectId);
+                        subjectHours[name] = (subjectHours[name] || 0) + (Number(s.duration) || 0);
+                    });
+
+                    const pieCtx = document.getElementById("c-pie");
+                    if (pieCtx && Object.keys(subjectHours).length) {
+                        chartInstances.pie = new Chart(pieCtx, {
+                            type: 'doughnut',
+                            data: {
+                                labels: Object.keys(subjectHours),
+                                datasets: [{
+                                    data: Object.values(subjectHours).map(m => (m / 60).toFixed(1)),
+                                    backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6']
+                                }]
+                            },
+                            options: { responsive: true, maintainAspectRatio: false }
+                        });
+                    }
+
+                    // ۳. نمودار ساعات مطالعه در روز (Hourly Bar)
+                    let hourlyMap = Array(24).fill(0);
+                    repHistory.value.filter(s => !s.isBreak && s.startTime).forEach(s => {
+                        const h = parseInt(s.startTime.split(":")[0]);
+                        if (!isNaN(h) && h >= 0 && h < 24) {
+                            hourlyMap[h] += (Number(s.duration) || 0) / 60;
+                        }
+                    });
+
+                    const barCtx = document.getElementById("c-bar");
+                    if (barCtx) {
+                        chartInstances.bar = new Chart(barCtx, {
+                            type: 'bar',
+                            data: {
+                                labels: Array.from({ length: 24 }, (_, i) => `${i}:00`),
+                                datasets: [{
+                                    label: 'ساعت مطالعه',
+                                    data: hourlyMap.map(v => v.toFixed(1)),
+                                    backgroundColor: '#6366f1'
+                                }]
+                            },
+                            options: { responsive: true, maintainAspectRatio: false }
+                        });
+                    }
+                };
+
+                // پشتیبان‌گیری و دیتابیس
+                const downloadJson = () => {
+                    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+                    const dlAnchor = document.createElement('a');
+                    dlAnchor.setAttribute("href", dataStr);
+                    dlAnchor.setAttribute("download", `study-planner-v2.3-${todayStr.value}.json`);
+                    dlAnchor.click();
+                };
+
+                const uploadJson = (e) => {
+                    const file = e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        try {
+                            const parsed = JSON.parse(event.target.result);
+                            Object.assign(state, parsed);
+                            alert("اطلاعات با موفقیت بازیابی شد!");
+                            updateIcons();
+                        } catch (err) {
+                            alert("فایل انتخاب شده معتبر نمی‌باشد.");
+                        }
+                    };
+                    reader.readAsText(file);
+                };
+
+                const hardReset = () => {
+                    if (confirm("هشدار: تمام اطلاعات شما پاک خواهد شد. آیا مطمئن هستید؟")) {
+                        localStorage.removeItem(STORAGE_KEY);
+                        localStorage.removeItem("PLANNER_DATA_APP_STUDY_MASTER_AIO_02x");
+                        location.reload();
+                    }
+                };
+
+                // رفع مشکل لودر در ابتدای لود
+                Vue.onMounted(() => {
+                    const loader = document.getElementById("loader");
+                    if (loader) {
+                        loader.style.opacity = '0';
+                        setTimeout(() => loader.style.display = 'none', 300);
+                    }
+                    if (isDark.value) document.documentElement.classList.add('dark');
+                    updateIcons();
+                });
+
+                return {
+                    state,
+                    tabs,
+                    currentTab,
+                    todayStr,
+                    isDark,
+                    toggleTheme,
+                    getPersianDate,
+                    weekDays,
+                    calendarMode,
+                    getDailyTarget,
+                    editDailyTarget,
+                    getDayHrs,
+                    getSubjEmoji,
+                    getSubjectName,
+                    getTaskTheme,
+                    openTaskModal,
+                    saveTkModal,
+                    delTPlanner,
+                    deleteTask,
+                    toggleTaskDone,
+                    getDayTasksAll,
+                    getGridTasks,
+                    getGridTaskStyle,
+                    isDragging,
+                    dragDate,
+                    startDrag,
+                    onDragEnter,
+                    dragBoxStyle,
+                    previewTimeRange,
+                    onTaskDragStart,
+                    onTaskDrop,
+                    dragOverTarget,
+                    taskModOpen,
+                    tkEditingId,
+                    tkData,
+                    dashStats,
+                    streaks,
+                    todoInput,
+                    todoPrio,
+                    sortedTodos,
+                    addTodo,
+                    delTodo,
+                    timeSeconds,
+                    fmtTime,
+                    tIsRun,
+                    tRun,
+                    tStop,
+                    tReset,
+                    logModOpen,
+                    lhData,
+                    openLogModal,
+                    saveLogData,
+                    deleteSession,
+                    quickSubj,
+                    deleteSubject,
+                    quickChp,
+                    deleteChapter,
+                    cardModOpen,
+                    showCardAns,
+                    newCard,
+                    leitnerCount,
+                    dueCards,
+                    activeCard,
+                    openCardModal,
+                    saveNewCard,
+                    answerCard,
+                    fType,
+                    filterSub,
+                    limitH,
+                    setReport,
+                    repHistory,
+                    downloadJson,
+                    uploadJson,
+                    hardReset
+                };
+            }
+        });
+
+        app.mount("#app");
+    </script>
+</body>
+</html>

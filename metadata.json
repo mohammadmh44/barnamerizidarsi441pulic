@@ -1,0 +1,6 @@
+{
+  "name": "دفتر برنامه‌ریزی هوشمند | v2.3",
+  "description": "دفتر برنامه‌ریزی هوشمند مطالعه با تقویم هفتگی، کرنومتر، جعبه لایتنر ۵ مرحله‌ای، مدیریت دروس و نمودارهای آنالیز عملکرد.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

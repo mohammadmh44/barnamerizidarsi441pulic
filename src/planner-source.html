@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دفتر برنامه‌ریزی هوشمند | v2.5</title>
+    <meta name="description" content="دفتر برنامه‌ریزی هوشمند آفلاین با تقویم عمودی و افقی، تعویق و انتقال باقی‌مانده، ژورنال و آرشیو اشتباهات، درخت مباحث، پومودورو و تحلیل آزمون." />
+    <meta property="og:title" content="دفتر برنامه‌ریزی هوشمند | v2.5" />
+    <meta property="og:description" content="دفتر برنامه‌ریزی هوشمند مطالعه بدون نیاز به اینترنت و فیلترشکن." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23a855f7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect x='14' y='18' width='36' height='32' rx='6' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cline x1='14' y1='28' x2='50' y2='28' stroke='%23ffffff' stroke-width='3.5'/%3E%3Cline x1='24' y1='13' x2='24' y2='21' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cline x1='40' y1='13' x2='40' y2='21' stroke='%23ffffff' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M25 38l5 5 10-10' fill='none' stroke='%2334d399' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+    <!-- پیش‌فرض تم تاریک برای جلوگیری از پرش نور هنگام بارگذاری یا ریلود -->
+    <style>
+        html, body { background-color: #020617; color: #e2e8f0; font-size: 18px; }
+        html:not(.dark), html:not(.dark) body { background-color: #f1f5f9; color: #1e293b; }
+    </style>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('theme_ui_v23') === 'light') document.documentElement.classList.remove('dark');
+                else document.documentElement.classList.add('dark');
+            } catch (_) { document.documentElement.classList.add('dark'); }
+        })();
+    </script>
+
+    <!-- INLINE_FONTS_AND_TAILWIND -->
+    <!-- INLINE_VENDOR_SCRIPTS -->
+
+    <style>
+        body { font-family: 'Nazanin', 'B Nazanin', 'BNazanin', Tahoma, sans-serif; }
+        [v-cloak] { display: none !important; }
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        html.dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        .grid-line-hour { height: 60px; border-bottom: 1px solid #e2e8f0; position: relative; }
+        html.dark .grid-line-hour { border-bottom-color: #334155; }
+        .grid-slot { height: 15px; cursor: pointer; }
+
+        .horiz-hour-cell { width: 84px; border-left: 1px solid #e2e8f0; position: relative; flex-shrink: 0; }
+        html.dark .horiz-hour-cell { border-left-color: #334155; }
+        .horiz-slot { width: 21px; height: 100%; cursor: pointer; }
+
+        .no-select { user-select: none; -webkit-user-select: none; }
+        .loading-screen { position: fixed; inset: 0; background: #020617; z-index: 9999; display: flex; justify-content: center; align-items: center; transition: opacity 0.2s ease; }
+        html:not(.dark) .loading-screen { background: #ffffff; }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-200 h-screen flex flex-col overflow-hidden transition-colors duration-200">
+    <div id="loader" class="loading-screen">
+        <div class="flex flex-col items-center gap-3">
+            <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+            <span class="text-sm font-bold text-slate-400">در حال آماده‌سازی دفتر برنامه‌ریزی...</span>
+        </div>
+    </div>
+
+    <div id="app" v-cloak class="flex flex-col h-full relative" :class="{'no-select': isDragging}">
+
+        <!-- HEADER -->
+        <header class="bg-white/95 dark:bg-slate-900/95 backdrop-blur shadow-sm z-30 shrink-0 border-b border-slate-200 dark:border-slate-800 px-3 md:px-5 py-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 order-1">
+                    <div class="w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-indigo-500/20 shrink-0 text-lg">
+                        📅
+                    </div>
+                    <div>
+                        <h1 class="text-base md:text-lg font-black bg-gradient-to-l from-indigo-600 via-purple-500 to-pink-500 dark:from-indigo-400 dark:via-purple-400 dark:to-pink-400 text-transparent bg-clip-text leading-tight">دفتر برنامه‌ریزی هوشمند</h1>
+                        <div class="text-xs text-slate-500 dark:text-slate-400 font-bold">🗓️ {{ getPersianDate(todayStr, true) }}</div>
+                    </div>
+                </div>
+
+                <!-- منوی رنگی و ایموجی‌دار -->
+                <nav class="flex items-center gap-1 overflow-x-auto bg-slate-100 dark:bg-slate-950/70 p-1 rounded-xl border border-slate-200 dark:border-slate-800 w-full xl:w-auto order-3 xl:order-2" role="tablist" aria-label="بخش‌های برنامه">
+                    <button v-for="t in tabs" :key="t.id" type="button" role="tab" :aria-selected="currentTab === t.id" @click="currentTab = t.id"
+                        :class="[
+                            'px-3 py-1.5 rounded-lg text-sm font-bold transition whitespace-nowrap flex items-center gap-1.5 border',
+                            currentTab === t.id
+                                ? t.activeCls + ' shadow-sm'
+                                : 'border-transparent text-slate-600 dark:text-slate-400 hover:bg-white/60 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white'
+                        ]">
+                        <span class="text-base leading-none">{{ t.emoji }}</span>
+                        <span>{{ t.name }}</span>
+                    </button>
+                </nav>
+
+                <div class="flex items-center gap-2 order-2 xl:order-3">
+                    <button type="button" @click="openTargetsModal"
+                            class="hidden sm:flex items-center gap-2 text-xs font-bold bg-orange-50 dark:bg-slate-800/95 border border-orange-300/80 dark:border-slate-600 hover:border-indigo-400 px-3 py-1.5 rounded-xl transition shadow-xs"
+                            title="تنظیم هدف استمرار و تارگت‌های روزانه و آزمون">
+                        <span>🔥 {{ streaks.study }} / {{ state.targets.streakGoalDays || 7 }} روز</span>
+                        <span class="text-slate-300 dark:text-slate-600">|</span>
+                        <span>🎯 {{ streaks.target }} تارگت</span>
+                    </button>
+                    <button type="button" @click="toggleTheme" :aria-label="isDark ? 'تغییر به حالت روشن' : 'تغییر به حالت تاریک'" class="p-2 bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition flex items-center gap-1 text-xs">
+                        <l-icon v-if="isDark" name="sun" cls="w-4 h-4 text-amber-400"></l-icon>
+                        <l-icon v-else name="moon" cls="w-4 h-4 text-indigo-500"></l-icon>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- نوار زنگ آلارم در حال پخش پومودورو (شبیه آلارم ویندوز ۱۰) -->
+        <div v-if="alarmRinging.active" class="bg-rose-600 text-white px-4 py-3 shadow-lg z-40 flex flex-wrap items-center justify-between gap-3 border-b border-rose-400 animate-pulse">
+            <div class="flex items-center gap-2.5">
+                <l-icon name="bell" cls="w-6 h-6"></l-icon>
+                <div>
+                    <div class="text-sm font-black">{{ alarmRinging.title }}</div>
+                    <div class="text-xs opacity-95">{{ alarmRinging.message }}</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" @click="stopAlarmRing(true)" class="bg-white text-rose-700 hover:bg-rose-50 px-4 py-1.5 rounded-xl text-xs font-black shadow transition">
+                    🔕 قطع زنگ و ثبت در پلنر و تاریخچه
+                </button>
+                <button type="button" @click="stopAlarmRing(false)" class="bg-rose-800 hover:bg-rose-900 text-white border border-rose-400 px-3.5 py-1.5 rounded-xl text-xs font-bold transition">
+                    فقط قطع زنگ
+                </button>
+            </div>
+        </div>
+
+        <main class="flex-1 overflow-y-auto p-3 md:p-5 bg-slate-50 dark:bg-slate-950 pb-20">
+
+            <!-- PLANNER TAB -->
+            <div v-show="currentTab === 'planner'" class="h-full flex flex-col gap-3 min-h-[560px]">
+                <header class="flex flex-wrap justify-between items-center gap-2.5 shrink-0">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div>
+                            <h2 class="font-bold text-base md:text-lg flex items-center gap-1.5"><span>🗓️</span> تقویم و برنامه‌ریزی هوشمند</h2>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">تسک‌های برنامه‌ریزی، جلسات ثبت‌شده سبز (✅)، تغییر محور عمودی/افقی و تعویق یا انتقال باقی‌مانده.</p>
+                        </div>
+
+                        <!-- کنترل جابجایی تاریخ + پرش به تاریخ خاص -->
+                        <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-1.5 shadow-xs">
+                            <button type="button" @click="shiftPlannerPeriod(-1)" aria-label="بازه قبلی" class="p-1.5 rounded-lg border border-transparent hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-500"><l-icon name="chevron-right" cls="w-4 h-4"></l-icon></button>
+                            <button type="button" @click="goPlannerToday" class="px-3 py-1 rounded-lg text-xs font-bold border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 transition">امروز</button>
+                            <button type="button" @click="shiftPlannerPeriod(1)" aria-label="بازه بعدی" class="p-1.5 rounded-lg border border-transparent hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-slate-500"><l-icon name="chevron-left" cls="w-4 h-4"></l-icon></button>
+                            <button type="button" @click="openJumpDateModal('planner')" title="پرش به تاریخ خاص" class="text-xs font-bold px-2.5 py-1 rounded-lg text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 flex items-center gap-1.5 transition">
+                                <span>{{ plannerPeriodLabel }}</span>
+                                <l-icon name="calendar" cls="w-3.5 h-3.5 text-indigo-400"></l-icon>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- سوییچر نمای روزانه / هفتگی / ماهانه -->
+                        <div class="flex gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-300 dark:border-slate-700 shadow-xs" role="group" aria-label="بازه نمایش تقویم">
+                            <button type="button" @click="plannerView = 'daily'" :class="plannerView === 'daily' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">📌 روزانه</button>
+                            <button type="button" @click="plannerView = 'weekly'" :class="plannerView === 'weekly' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">📆 هفتگی</button>
+                            <button type="button" @click="plannerView = 'monthly'" :class="plannerView === 'monthly' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">🗓️ ماهانه</button>
+                        </div>
+
+                        <!-- ساعتی / کارت + محور عمودی/افقی + دکمه پارت جدید -->
+                        <div class="flex flex-wrap gap-1 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-300 dark:border-slate-700 shadow-xs">
+                            <template v-if="plannerView !== 'monthly'">
+                                <button type="button" @click="calendarMode = 'grid'" :class="calendarMode === 'grid' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">ساعتی</button>
+                                <button type="button" @click="calendarMode = 'cards'" :class="calendarMode === 'cards' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">لیست روز</button>
+                                <button v-if="calendarMode === 'grid'" type="button" @click="timelineAxis = timelineAxis === 'vertical' ? 'horizontal' : 'vertical'"
+                                        :aria-label="timelineAxis === 'vertical' ? 'تغییر محور تایم‌لاین به افقی' : 'تغییر محور تایم‌لاین به عمودی'"
+                                        class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-300 dark:border-slate-600 hover:border-indigo-400 flex items-center gap-1 text-slate-700 dark:text-slate-200 transition">
+                                    <l-icon :name="timelineAxis === 'vertical' ? 'arrow-right-left' : 'arrow-up-down'" cls="w-3.5 h-3.5 text-indigo-400"></l-icon>
+                                    <span>{{ timelineAxis === 'vertical' ? 'محور افقی' : 'محور عمودی' }}</span>
+                                </button>
+                            </template>
+                            <button type="button" @click="openTaskModal(plannerFocusDate)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1 shadow-sm transition">
+                                <l-icon name="plus" cls="w-4 h-4"></l-icon> پارت جدید
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="flex-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-300 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col min-h-0">
+                    <!-- MONTHLY VIEW -->
+                    <div v-if="plannerView === 'monthly'" class="flex-1 flex flex-col overflow-auto">
+                        <div class="grid grid-cols-7 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-center text-xs font-black py-2.5 shrink-0 min-w-[700px]">
+                            <div v-for="wd in ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']" :key="wd" class="text-slate-600 dark:text-slate-300">{{ wd }}</div>
+                        </div>
+                        <div class="flex-1 grid grid-cols-7 auto-rows-fr min-w-[700px]">
+                            <div v-for="cell in monthGridCells" :key="cell.dateStr" @click="selectMonthDay(cell.dateStr)"
+                                 class="border-b border-l border-slate-200 dark:border-slate-800 p-2 flex flex-col gap-1 min-h-[108px] cursor-pointer transition hover:bg-indigo-50/40 dark:hover:bg-slate-800/50"
+                                 :class="[!cell.inMonth ? 'opacity-40 bg-slate-50/50 dark:bg-slate-950/60' : '', cell.dateStr === todayStr ? 'bg-indigo-50/40 dark:bg-indigo-950/30 ring-1 ring-inset ring-indigo-500/40' : '']">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold px-2 py-0.5 rounded-md" :class="cell.dateStr === todayStr ? 'bg-indigo-600 text-white' : 'text-slate-700 dark:text-slate-200'">{{ cell.jalaliDay }}</span>
+                                    <div class="flex items-center gap-1">
+                                        <span v-if="Number(getDayLoggedHrs(cell.dateStr)) > 0" class="text-xs font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">✅ {{ getDayLoggedHrs(cell.dateStr) }}h</span>
+                                        <button type="button" @click.stop="openTaskModal(cell.dateStr)" :aria-label="'افزودن پارت در ' + cell.shortDate" class="w-6 h-6 rounded-lg border border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-400 hover:text-indigo-400 hover:border-indigo-400 transition"><l-icon name="plus" cls="w-3.5 h-3.5"></l-icon></button>
+                                    </div>
+                                </div>
+                                <div class="flex-1 space-y-1 overflow-hidden">
+                                    <div v-for="item in getDayCardItems(cell.dateStr).slice(0, 3)" :key="item.id"
+                                         @click.stop="item.isLoggedSession ? openLogModal(item.rawSession) : openTaskModal(cell.dateStr, '', '', item.rawTask)"
+                                         class="text-xs px-1.5 py-0.5 rounded border truncate flex items-center justify-between gap-1"
+                                         :style="item.isLoggedSession ? {} : getTaskTheme(item.subjectId)"
+                                         :class="item.isLoggedSession ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300 font-bold' : (item.done ? 'opacity-60 line-through' : '')">
+                                        <span class="truncate font-bold">{{ item.isLoggedSession ? '✅' : getSubjEmoji(item.subjectId) }} {{ item.isLoggedSession ? (getSubjectName(item.subjectId) + ' (' + item.duration + 'د)') : item.title }}</span>
+                                    </div>
+                                    <div v-if="getDayCardItems(cell.dateStr).length > 3" class="text-xs font-bold text-indigo-400 px-1">+{{ getDayCardItems(cell.dateStr).length - 3 }} مورد دیگر</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRID VIEW: VERTICAL -->
+                    <div v-else-if="calendarMode === 'grid' && timelineAxis === 'vertical'" class="flex-1 overflow-auto relative" ref="gridContainerRef" id="gridContainer">
+                        <div class="sticky top-0 z-20 grid select-none border-b border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
+                             :class="plannerView === 'daily' ? 'grid-cols-[62px_1fr] min-w-[340px]' : 'grid-cols-[62px_repeat(7,1fr)] min-w-[780px]'">
+                            <div class="py-3 text-xs text-center font-bold text-slate-400">ساعت</div>
+                            <div v-for="d in visiblePlannerDays" :key="d.dateStr" class="py-2 px-1 text-center border-r border-slate-200 dark:border-slate-700/60">
+                                <div class="text-sm font-black" :class="d.dateStr === todayStr ? 'text-indigo-600 dark:text-indigo-400' : ''">{{ d.dayName }}</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400 font-bold">{{ d.shortDate }}</div>
+                                <div class="flex flex-wrap items-center justify-center gap-1.5 mt-1.5">
+                                    <button type="button" @click="editDailyTarget(d.dateStr)"
+                                            class="px-2 py-0.5 rounded-lg border border-indigo-400/50 bg-indigo-500/10 hover:bg-indigo-500/20 text-xs font-bold text-indigo-500 dark:text-indigo-300 transition"
+                                            :aria-label="'ویرایش هدف روز ' + d.dayName">🎯 {{ getDailyTarget(d.dateStr) }}h</button>
+                                    <span class="px-2 py-0.5 rounded-lg border border-slate-300 dark:border-slate-600 text-xs font-bold"
+                                          :class="Number(getDayLoggedHrs(d.dateStr)) >= Number(getDailyTarget(d.dateStr)) && Number(getDailyTarget(d.dateStr)) > 0 ? 'text-emerald-400 border-emerald-500/40 bg-emerald-500/10' : 'text-slate-400'">
+                                        ✅ {{ getDayLoggedHrs(d.dateStr) }}h
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid relative" :class="plannerView === 'daily' ? 'grid-cols-[62px_1fr] min-w-[340px]' : 'grid-cols-[62px_repeat(7,1fr)] min-w-[780px]'">
+                            <div class="bg-slate-50 dark:bg-slate-900/30 border-r border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400 font-mono">
+                                <div v-for="h in 24" :key="h" class="grid-line-hour pt-1">{{ (h-1).toString().padStart(2,'0') }}:00</div>
+                            </div>
+                            <div v-for="d in visiblePlannerDays" :key="'col-'+d.dateStr" class="border-r border-slate-200 dark:border-slate-800/80 relative" :class="d.dateStr === todayStr ? 'bg-indigo-50/15 dark:bg-indigo-950/20' : ''">
+                                <div v-for="h in 24" :key="h" class="grid-line-hour group">
+                                    <div v-for="q in 4" :key="q"
+                                         @mousedown.left="startDrag(d.dateStr, h-1, q-1)"
+                                         @mouseenter="onDragEnter(d.dateStr, h-1, q-1)"
+                                         @dragover.prevent="setDragOverTarget(d.dateStr, h-1, q-1)"
+                                         @drop="onTaskDrop(d.dateStr, 'grid')"
+                                         class="grid-slot group-hover:bg-indigo-500/10 transition"></div>
+                                </div>
+
+                                <div v-if="isDragging && dragDate === d.dateStr" class="absolute left-1 right-1 bg-indigo-500/30 border-r-4 border-indigo-600 rounded pointer-events-none z-20 flex p-1" :style="dragBoxStyle">
+                                    <span class="text-xs bg-indigo-700 text-white font-mono px-1.5 rounded h-fit opacity-95">{{ previewTimeRange }}</span>
+                                </div>
+
+                                <!-- تسک‌ها + جلسات ثبت‌شده سبز -->
+                                <div v-for="item in getGridItems(d.dateStr)" :key="item.id"
+                                     @click="item.isLoggedSession ? openLogModal(item.rawSession) : openTaskModal(d.dateStr, '', '', item.rawTask)"
+                                     :draggable="!item.isLoggedSession"
+                                     @dragstart="onTaskDragStart(item)"
+                                     @dragend="onTaskDragEnd"
+                                     class="absolute rounded-lg p-1.5 border shadow-xs overflow-hidden cursor-pointer hover:shadow-md z-10 flex flex-col justify-between group text-xs font-bold transition"
+                                     :style="[getGridItemStyle(item), item.isLoggedSession ? {} : getTaskTheme(item.subjectId)]"
+                                     :class="item.isLoggedSession ? 'bg-emerald-500/15 border-emerald-500 border-r-4 text-emerald-800 dark:text-emerald-200' : (item.done ? 'opacity-65 bg-emerald-500/10 border-emerald-500/40' : '')">
+                                    <div>
+                                        <div class="flex justify-between items-center opacity-85 text-xs font-mono" dir="ltr">
+                                            <span class="truncate">{{ item.startTime }} - {{ item.endTime }}</span>
+                                            <div v-if="item.isLoggedSession" class="hidden group-hover:flex bg-white/95 dark:bg-slate-800 p-0.5 rounded shadow gap-1 shrink-0">
+                                                <button type="button" @click.stop="openLogModal(item.rawSession)" class="text-indigo-500" title="ویرایش گزارش"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon></button>
+                                                <button type="button" @click.stop="deleteSession(item.rawSession.id)" class="text-rose-500" title="حذف گزارش"><l-icon name="trash-2" cls="w-3.5 h-3.5"></l-icon></button>
+                                            </div>
+                                            <div v-else class="hidden group-hover:flex bg-white/95 dark:bg-slate-800 p-0.5 rounded shadow gap-1 shrink-0">
+                                                <button type="button" @click.stop="openPostponeModal(item.rawTask)" class="text-amber-500 hover:scale-110" :aria-label="'تعویق پارت ' + item.title" title="تعویق / انتقال باقی‌مانده"><l-icon name="fast-forward" cls="w-3.5 h-3.5"></l-icon></button>
+                                                <button type="button" @click.stop="openTaskModal(d.dateStr, '', '', item.rawTask)" class="text-indigo-500 hover:scale-110" :aria-label="'ویرایش پارت ' + item.title" title="ویرایش"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon></button>
+                                                <button type="button" @click.stop="toggleTaskDone(item.rawTask)" class="text-emerald-600 hover:scale-110" :aria-label="'تکمیل پارت ' + item.title" title="تغییر وضعیت"><l-icon name="check" cls="w-3.5 h-3.5"></l-icon></button>
+                                                <button type="button" @click.stop="deleteTask(item.id)" class="text-rose-500 hover:scale-110" :aria-label="'حذف پارت ' + item.title" title="حذف"><l-icon name="trash-2" cls="w-3.5 h-3.5"></l-icon></button>
+                                            </div>
+                                        </div>
+                                        <div class="leading-tight mt-0.5 truncate" :class="!item.isLoggedSession && item.done ? 'line-through' : ''">
+                                            <template v-if="item.isLoggedSession">
+                                                ✅ {{ getSubjEmoji(item.subjectId) }} {{ getSubjectName(item.subjectId) }} • {{ item.duration }}د <span v-if="item.tests">({{ item.tests }} تست)</span>
+                                            </template>
+                                            <template v-else>
+                                                <span v-if="item.done">✅</span> {{ getSubjEmoji(item.subjectId) }} {{ item.title }} <span v-if="item.targetTests" class="opacity-75">({{ item.targetTests }} تست)</span>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRID VIEW: HORIZONTAL TIMELINE -->
+                    <div v-else-if="calendarMode === 'grid' && timelineAxis === 'horizontal'" class="flex-1 overflow-auto relative" ref="gridContainerRef" id="gridContainerHoriz">
+                        <div class="min-w-[2160px] flex flex-col">
+                            <!-- Sticky Hour Headers -->
+                            <div class="sticky top-0 z-20 flex bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 select-none">
+                                <div class="w-[140px] shrink-0 p-2.5 text-xs font-black text-center border-l border-slate-200 dark:border-slate-700 sticky right-0 bg-slate-100 dark:bg-slate-800 z-30">روز / ساعت</div>
+                                <div v-for="h in 24" :key="h" class="horiz-hour-cell py-2 text-center text-xs font-mono font-bold text-slate-400">
+                                    {{ (h-1).toString().padStart(2,'0') }}:00
+                                </div>
+                            </div>
+                            <!-- Day Swimlanes -->
+                            <div v-for="d in visiblePlannerDays" :key="'hrow-'+d.dateStr" class="flex border-b border-slate-200 dark:border-slate-800 min-h-[116px]" :class="d.dateStr === todayStr ? 'bg-indigo-50/15 dark:bg-indigo-950/20' : ''">
+                                <div class="w-[140px] shrink-0 p-2 border-l border-slate-200 dark:border-slate-700 flex flex-col justify-between sticky right-0 bg-white dark:bg-slate-900 z-10">
+                                    <div>
+                                        <div class="text-xs font-black" :class="d.dateStr === todayStr ? 'text-indigo-400' : ''">{{ d.dayName }}</div>
+                                        <div class="text-xs text-slate-400">{{ d.shortDate }}</div>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1 mt-1">
+                                        <button type="button" @click="openTaskModal(d.dateStr)" class="px-1.5 py-0.5 rounded border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-xs font-bold">+ پارت</button>
+                                        <button type="button" @click="editDailyTarget(d.dateStr)" class="px-1.5 py-0.5 rounded border border-indigo-400/40 text-indigo-400 text-xs font-bold">🎯{{ getDailyTarget(d.dateStr) }}h</button>
+                                    </div>
+                                </div>
+                                <div class="flex relative flex-1">
+                                    <div v-for="h in 24" :key="h" class="horiz-hour-cell flex">
+                                        <div v-for="q in 4" :key="q"
+                                             @mousedown.left="startDrag(d.dateStr, h-1, q-1)"
+                                             @mouseenter="onDragEnter(d.dateStr, h-1, q-1)"
+                                             @dragover.prevent="setDragOverTarget(d.dateStr, h-1, q-1)"
+                                             @drop="onTaskDrop(d.dateStr, 'grid')"
+                                             class="horiz-slot hover:bg-indigo-500/10 transition"></div>
+                                    </div>
+
+                                    <div v-if="isDragging && dragDate === d.dateStr" class="absolute bg-indigo-500/30 border-r-4 border-indigo-600 rounded pointer-events-none z-20 flex p-1" :style="dragBoxStyle">
+                                        <span class="text-xs bg-indigo-700 text-white font-mono px-1 rounded h-fit">{{ previewTimeRange }}</span>
+                                    </div>
+
+                                    <div v-for="item in getGridItems(d.dateStr)" :key="item.id"
+                                         @click="item.isLoggedSession ? openLogModal(item.rawSession) : openTaskModal(d.dateStr, '', '', item.rawTask)"
+                                         :draggable="!item.isLoggedSession"
+                                         @dragstart="onTaskDragStart(item)"
+                                         @dragend="onTaskDragEnd"
+                                         class="absolute rounded-lg p-1.5 border shadow-xs overflow-hidden cursor-pointer hover:shadow-md z-10 flex flex-col justify-between group text-xs font-bold transition"
+                                         :style="[getGridItemStyle(item), item.isLoggedSession ? {} : getTaskTheme(item.subjectId)]"
+                                         :class="item.isLoggedSession ? 'bg-emerald-500/15 border-emerald-500 border-r-4 text-emerald-200' : (item.done ? 'opacity-65 bg-emerald-500/10' : '')">
+                                        <div class="truncate">
+                                            {{ item.isLoggedSession ? '✅ ' + getSubjectName(item.subjectId) : (item.done ? '✅ ' : '') + getSubjEmoji(item.subjectId) + ' ' + item.title }}
+                                        </div>
+                                        <div class="text-xs opacity-75 font-mono truncate" dir="ltr">{{ item.startTime }}-{{ item.endTime }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARDS VIEW (لیست روز با دکمه + در هر روز و دکمه تعویق) -->
+                    <div v-else class="flex-1 grid gap-2.5 p-3 overflow-y-auto" :class="plannerView === 'daily' ? 'grid-cols-1 max-w-2xl mx-auto w-full' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-7'">
+                        <div v-for="d in visiblePlannerDays" :key="'card-'+d.dateStr" class="bg-slate-50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded-xl flex flex-col p-2.5 min-h-[180px]" @dragover.prevent @drop="onTaskDrop(d.dateStr, 'cards')">
+                            <div class="text-xs font-bold pb-2 mb-2 border-b border-slate-200 dark:border-slate-700 flex justify-between items-center gap-1">
+                                <div>
+                                    <div class="font-black">{{ d.dayName }}</div>
+                                    <div class="text-slate-400 text-xs">{{ d.shortDate }}</div>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" @click="editDailyTarget(d.dateStr)" class="px-1.5 py-0.5 rounded-lg border border-indigo-400/40 text-xs text-indigo-400 hover:bg-indigo-500/10" :aria-label="'ویرایش هدف روز ' + d.dayName">🎯{{ getDailyTarget(d.dateStr) }}h</button>
+                                    <button type="button" @click="openTaskModal(d.dateStr)" :aria-label="'افزودن پارت در ' + d.dayName" title="افزودن پارت جدید در این روز" class="w-7 h-7 rounded-lg bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 text-emerald-400 flex items-center justify-center transition"><l-icon name="plus" cls="w-4 h-4"></l-icon></button>
+                                </div>
+                            </div>
+                            <div class="flex-1 space-y-2 overflow-y-auto">
+                                <div v-for="item in getDayCardItems(d.dateStr)" :key="item.id"
+                                     @click="item.isLoggedSession ? openLogModal(item.rawSession) : openTaskModal(d.dateStr, '', '', item.rawTask)"
+                                     :draggable="!item.isLoggedSession"
+                                     @dragstart="onTaskDragStart(item)" @dragend="onTaskDragEnd"
+                                     class="p-2.5 border rounded-xl cursor-pointer hover:shadow transition text-xs relative group"
+                                     :style="item.isLoggedSession ? {} : getTaskTheme(item.subjectId)"
+                                     :class="item.isLoggedSession ? 'bg-emerald-500/15 border-emerald-500 text-emerald-200' : (item.done ? 'opacity-65 bg-emerald-500/10' : '')">
+                                    <div class="flex justify-between items-center opacity-85 font-mono text-xs" dir="ltr">
+                                        <span>{{ item.isAllDay ? 'کل روز' : item.startTime + ' - ' + item.endTime }}</span>
+                                        <div v-if="item.isLoggedSession" class="flex items-center gap-1">
+                                            <button type="button" @click.stop="openLogModal(item.rawSession)" class="text-indigo-400" title="ویرایش"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon></button>
+                                            <button type="button" @click.stop="deleteSession(item.rawSession.id)" class="text-rose-500" title="حذف"><l-icon name="trash-2" cls="w-3.5 h-3.5"></l-icon></button>
+                                        </div>
+                                        <div v-else class="flex items-center gap-1 opacity-85 group-hover:opacity-100 transition">
+                                            <button type="button" @click.stop="openPostponeModal(item.rawTask)" class="text-amber-400" :aria-label="'تعویق پارت ' + item.title" title="تعویق / انتقال باقی‌مانده"><l-icon name="fast-forward" cls="w-3.5 h-3.5"></l-icon></button>
+                                            <button type="button" @click.stop="openTaskModal(d.dateStr, '', '', item.rawTask)" class="text-indigo-400" :aria-label="'ویرایش پارت ' + item.title" title="ویرایش"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon></button>
+                                            <button type="button" @click.stop="toggleTaskDone(item.rawTask)" class="text-emerald-500" :aria-label="'تکمیل پارت ' + item.title" title="تغییر وضعیت"><l-icon name="check" cls="w-3.5 h-3.5"></l-icon></button>
+                                            <button type="button" @click.stop="deleteTask(item.id)" class="text-rose-500" :aria-label="'حذف پارت ' + item.title" title="حذف"><l-icon name="trash-2" cls="w-3.5 h-3.5"></l-icon></button>
+                                        </div>
+                                    </div>
+                                    <div class="font-bold mt-1" :class="!item.isLoggedSession && item.done ? 'line-through' : ''">
+                                        <template v-if="item.isLoggedSession">
+                                            ✅ ثبت‌شده: {{ getSubjEmoji(item.subjectId) }} {{ getSubjectName(item.subjectId) }} ({{ item.duration }}د <span v-if="item.tests">• {{ item.tests }} تست</span>)
+                                        </template>
+                                        <template v-else>
+                                            <span v-if="item.done">✅</span> {{ getSubjEmoji(item.subjectId) }} {{ item.title }}
+                                            <span v-if="item.targetTests" class="text-indigo-400 font-normal">({{ item.targetTests }} تست)</span>
+                                        </template>
+                                    </div>
+                                </div>
+                                <div v-if="!getDayCardItems(d.dateStr).length" class="text-center text-xs text-slate-400 py-6 border-2 border-dashed rounded-xl border-slate-200 dark:border-slate-700/60">📭 بدون برنامه</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD TAB -->
+            <div v-show="currentTab === 'dashboard'" class="max-w-6xl mx-auto space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <h2 class="font-bold text-lg flex items-center gap-1.5"><span>🏠</span> خلاصه عملکرد امروز</h2>
+                    <button type="button" @click="openTargetsModal" class="text-xs font-bold bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 hover:border-indigo-500 px-3.5 py-2 rounded-xl flex items-center gap-2 transition shadow-xs">
+                        <l-icon name="pencil" cls="w-4 h-4 text-indigo-400"></l-icon>
+                        <span>🎯 اهداف: {{ state.targets.dailyHours }}س | {{ state.targets.dailyTests }} تست | {{ state.targets.weeklyExams }} آزمون/هفته | استمرار {{ state.targets.streakGoalDays }} روز</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs flex flex-col justify-between">
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1.5">⏱️ ساعت مطالعه امروز</span>
+                        <span class="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-2" data-testid="dash-study-hours">{{ dashStats.hrs }} <span class="text-xs font-bold text-slate-400">/ {{ state.targets.dailyHours }} ساعت</span></span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs flex flex-col justify-between">
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1.5">🎯 تعداد تست امروز</span>
+                        <span class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-2" data-testid="dash-tests-count">{{ dashStats.tests }} <span class="text-xs font-bold text-slate-400">/ {{ state.targets.dailyTests }} تست</span></span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs flex flex-col justify-between">
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1.5">📝 آزمون‌های هفته</span>
+                        <span class="text-2xl font-black text-amber-500 mt-2">{{ weeklyExamCount }} <span class="text-xs font-bold text-slate-400">/ {{ state.targets.weeklyExams }} آزمون</span></span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs flex flex-col justify-between">
+                        <span class="text-xs text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1.5">⚡ استراحت / کیفیت</span>
+                        <span class="text-lg font-black text-rose-400 mt-2">{{ dashStats.brs }}س | کیفیت: {{ dashStats.qlty }}</span>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <!-- Todo Section -->
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs flex flex-col">
+                        <h3 class="text-sm font-bold mb-3 flex items-center gap-2"><span>✅</span> فهرست کارها و روتین (Todo)</h3>
+                        <form @submit.prevent="addTodo" class="flex gap-2 mb-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-1.5 rounded-xl">
+                            <input v-model="todoInput" placeholder="کار جدید..." aria-label="عنوان کار جدید" class="flex-1 text-sm bg-transparent outline-none px-2 font-bold min-w-0" required>
+                            <select v-model="todoPrio" aria-label="اولویت کار" class="text-xs bg-white dark:bg-slate-800 border dark:border-slate-700 px-2 rounded-lg outline-none font-bold">
+                                <option v-for="p in state.priorities" :key="p" :value="p">{{ p }}</option>
+                            </select>
+                            <button type="submit" aria-label="افزودن کار جدید" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs transition"><l-icon name="plus" cls="w-4 h-4"></l-icon></button>
+                        </form>
+                        <div class="flex-1 max-h-60 overflow-y-auto space-y-2 pr-1">
+                            <div v-for="t in sortedTodos" :key="t.id" class="flex items-center gap-2 p-2.5 bg-slate-50 dark:bg-slate-900/50 hover:bg-slate-100 dark:hover:bg-slate-700/50 rounded-xl transition group">
+                                <button type="button" @click="t.done = !t.done" :aria-label="(t.done ? 'لغو انجام ' : 'تکمیل ') + t.text" class="text-indigo-600 dark:text-indigo-400">
+                                    <l-icon :name="t.done ? 'check-square' : 'square'" cls="w-4 h-4"></l-icon>
+                                </button>
+                                <span class="text-sm flex-1" :class="t.done ? 'line-through opacity-50' : ''">{{ t.text }}</span>
+                                <span class="text-xs px-2 py-0.5 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-md opacity-80">{{ t.priority }}</span>
+                                <button type="button" @click="openTodoEditModal(t)" :aria-label="'ویرایش کار ' + t.text" title="ویرایش" class="text-indigo-400 hover:text-indigo-300"><l-icon name="pencil" cls="w-4 h-4"></l-icon></button>
+                                <button type="button" @click="delTodo(t.id)" :aria-label="'حذف کار ' + t.text" title="حذف" class="text-rose-500"><l-icon name="trash-2" cls="w-4 h-4"></l-icon></button>
+                            </div>
+                            <div v-if="!state.todos || !state.todos.length" class="text-center text-sm text-slate-400 py-6">📝 کاری تعریف نشده است.</div>
+                        </div>
+                    </div>
+
+                    <!-- Journal / Reflection with Explicit Save Button -->
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs flex flex-col">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold flex items-center gap-2"><span>📓</span> ژورنال روزانه و ارزیابی شخصی</h3>
+                            <button type="button" @click="currentTab = 'journal'" class="text-xs font-bold text-teal-400 hover:underline">مشاهده آرشیو ژورنال‌ها ⬅️</button>
+                        </div>
+                        <div class="space-y-3 flex-1 flex flex-col">
+                            <div>
+                                <label for="ref-pos" class="text-xs font-bold text-emerald-500 block mb-1">🎉 دستاوردها و نکات مثبت امروز:</label>
+                                <textarea id="ref-pos" v-model="state.reflection.positives" class="w-full h-20 p-2.5 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl resize-none outline-none focus:border-emerald-500" placeholder="مثلاً: حل کامل تست‌های مبحث ژنتیک..."></textarea>
+                            </div>
+                            <div>
+                                <label for="ref-neg" class="text-xs font-bold text-rose-400 block mb-1">⚠️ اشتباهات، چالش‌ها و موانع امروز:</label>
+                                <textarea id="ref-neg" v-model="state.reflection.negatives" class="w-full h-20 p-2.5 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl resize-none outline-none focus:border-rose-500" placeholder="مثلاً: بی‌دقتی در آزمون زیست فصل ۲..."></textarea>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <select v-model="dashJournalSubj" aria-label="درس مرتبط با ژورنال" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-bold">
+                                    <option value="">-- کل روز / بدون درس خاص --</option>
+                                    <option v-for="s in state.subjects" :key="s.id" :value="s.id">{{ s.emoji }} {{ s.name }}</option>
+                                </select>
+                                <input v-model="dashJournalTags" placeholder="برچسب (مثلاً: آزمون، بی‌دقتی)" aria-label="برچسب ژورنال" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-2 text-xs font-bold outline-none">
+                            </div>
+                            <button type="button" @click="saveDashboardJournal" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition">
+                                <l-icon name="save" cls="w-4 h-4"></l-icon> ثبت ژورنال در تاریخچه
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DEDICATED JOURNAL & MISTAKES ARCHIVE TAB -->
+            <div v-show="currentTab === 'journal'" class="max-w-6xl mx-auto space-y-4">
+                <header class="flex flex-wrap justify-between items-center gap-2.5">
+                    <div>
+                        <h2 class="font-bold text-base md:text-lg flex items-center gap-1.5"><span>📓</span> ژورنال، یادداشت‌ها و آرشیو اشتباهات</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مرور روزانه، هفتگی، ماهانه و سالانه برای پیدا کردن سریع اشتباهات آزمونی و درس‌گرفتن از آن‌ها.</p>
+                    </div>
+                    <button type="button" @click="openJournalModal(null)" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                        <l-icon name="plus" cls="w-4 h-4"></l-icon> ثبت ژورنال جدید
+                    </button>
+                </header>
+
+                <!-- نوار ناوبری و فیلترهای ژورنال -->
+                <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button v-for="pm in [{k:'daily',l:'📌 روزانه'},{k:'weekly',l:'📆 هفتگی'},{k:'monthly',l:'🗓️ ماهانه'},{k:'yearly',l:'📅 سالانه'},{k:'range',l:'⏱️ بازه دلخواه'},{k:'all',l:'🗂️ کل تاریخچه'}]"
+                                    :key="pm.k" type="button" @click="journalPeriod = pm.k"
+                                    :class="journalPeriod === pm.k ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-bold transition">{{ pm.l }}</button>
+                        </div>
+
+                        <div v-if="['daily','weekly','monthly','yearly'].includes(journalPeriod)" class="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl p-1">
+                            <button type="button" @click="shiftJournalPeriod(-1)" aria-label="دوره قبلی ژورنال" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800"><l-icon name="chevron-right" cls="w-4 h-4"></l-icon></button>
+                            <button type="button" @click="journalFocusDate = todayStr" class="px-2.5 py-1 rounded-lg text-xs font-bold text-teal-500">امروز</button>
+                            <button type="button" @click="shiftJournalPeriod(1)" aria-label="دوره بعدی ژورنال" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800"><l-icon name="chevron-left" cls="w-4 h-4"></l-icon></button>
+                            <button type="button" @click="openJumpDateModal('journal')" class="px-2.5 py-1 text-xs font-bold border-r border-slate-300 dark:border-slate-700 flex items-center gap-1">
+                                <span>{{ journalPeriodLabel }}</span>
+                                <l-icon name="calendar" cls="w-3.5 h-3.5 text-teal-400"></l-icon>
+                            </button>
+                        </div>
+                        <select v-else-if="journalPeriod === 'range'" v-model="journalRange" aria-label="بازه زمانی ژورنال" class="bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold">
+                            <option v-for="r in TIME_RANGE_OPTIONS" :key="r.key" :value="r.key">{{ r.label }}</option>
+                        </select>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-2.5">
+                        <div class="relative">
+                            <input v-model="journalSearch" placeholder="🔍 جستجو در اشتباهات، آزمون‌ها و نکات..." aria-label="جستجو در ژورنال" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-teal-500">
+                        </div>
+                        <select v-model="journalCategory" aria-label="نوع محتوای ژورنال" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold">
+                            <option value="all">همه بخش‌ها (مثبت + اشتباهات + نکات)</option>
+                            <option value="negatives">⚠️ فقط اشتباهات و چالش‌ها</option>
+                            <option value="positives">🎉 فقط دستاوردها و نکات مثبت</option>
+                            <option value="notes">📝 فقط یادداشت‌های تکمیلی</option>
+                        </select>
+                        <div class="relative">
+                            <button type="button" @click="journalSubDropOpen = !journalSubDropOpen" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-between">
+                                <span>📚 {{ getMultiSubLabel(journalFilterSubs) }}</span>
+                                <l-icon name="chevron-down" cls="w-4 h-4"></l-icon>
+                            </button>
+                            <div v-if="journalSubDropOpen" class="absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-2 z-30 space-y-1 max-h-56 overflow-y-auto">
+                                <button type="button" @click="journalFilterSubs = []" class="w-full text-right text-xs font-bold px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-indigo-400">نمایش همه دروس</button>
+                                <label v-for="s in state.subjects" :key="s.id" class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer text-xs font-bold">
+                                    <input type="checkbox" :checked="journalFilterSubs.includes(s.id)" @change="toggleFilterSub(journalFilterSubs, s.id)" class="accent-teal-500">
+                                    <span>{{ s.emoji }} {{ s.name }}</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- لیست ژورنال‌ها -->
+                <div v-if="!filteredJournals.length" class="text-sm font-bold text-center py-14 bg-white dark:bg-slate-800 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl text-slate-400">
+                    📓 هیچ یادداشت ژورنالی در این بازه یا جستجو یافت نشد.
+                </div>
+
+                <div v-else class="grid md:grid-cols-2 gap-3.5">
+                    <article v-for="j in filteredJournals" :key="j.id" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-2.5">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-black text-teal-400">🗓️ {{ getPersianDate(j.date, true) }}</span>
+                                <span v-if="j.subjectId" class="text-xs px-2 py-0.5 rounded-lg bg-indigo-500/15 text-indigo-300 font-bold">{{ getSubjEmoji(j.subjectId) }} {{ getSubjectName(j.subjectId) }}</span>
+                                <span v-if="j.tags" class="text-xs px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 font-bold"># {{ j.tags }}</span>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <button type="button" @click="openJournalModal(j)" aria-label="ویرایش ژورنال" class="text-indigo-400 hover:bg-indigo-500/10 p-1.5 rounded-lg"><l-icon name="pencil" cls="w-4 h-4"></l-icon></button>
+                                <button type="button" @click="deleteJournalEntry(j.id)" aria-label="حذف ژورنال" class="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg"><l-icon name="trash-2" cls="w-4 h-4"></l-icon></button>
+                            </div>
+                        </div>
+                        <div v-if="j.positives" class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs leading-relaxed">
+                            <div class="font-bold text-emerald-400 mb-0.5">🎉 دستاوردها و نکات مثبت:</div>
+                            <div class="whitespace-pre-wrap">{{ j.positives }}</div>
+                        </div>
+                        <div v-if="j.negatives" class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs leading-relaxed">
+                            <div class="font-bold text-rose-400 mb-0.5">⚠️ اشتباهات و چالش‌ها:</div>
+                            <div class="whitespace-pre-wrap">{{ j.negatives }}</div>
+                        </div>
+                        <div v-if="j.notes" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 text-xs leading-relaxed whitespace-pre-wrap">
+                            {{ j.notes }}
+                        </div>
+                    </article>
+                </div>
+            </div>
+
+            <!-- TIMER & POMODORO TAB -->
+            <div v-show="currentTab === 'timer'" class="max-w-4xl mx-auto space-y-5 pt-2">
+                <div class="flex justify-center">
+                    <div class="inline-flex bg-white dark:bg-slate-800 p-1 rounded-2xl border border-slate-300 dark:border-slate-700 shadow-xs text-xs font-bold">
+                        <button type="button" @click="timerMode = 'stopwatch'" :class="timerMode === 'stopwatch' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'" class="px-5 py-2 rounded-xl transition">⏱️ کرنومتر آزاد</button>
+                        <button type="button" @click="timerMode = 'pomodoro'" :class="timerMode === 'pomodoro' ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-500 dark:text-slate-300'" class="px-5 py-2 rounded-xl transition">🍅 تکنیک پومودورو</button>
+                    </div>
+                </div>
+
+                <!-- درس و مبحث پیش‌فرض کرنومتر/پومودورو با افزودن/ویرایش درجا -->
+                <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 shadow-xs grid md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 block mb-1">📚 درس فعال (با امکان افزودن/ویرایش درجا):</label>
+                        <div class="flex items-center gap-1.5">
+                            <select v-model="pomoSubjectId" aria-label="درس فعال کرنومتر و پومودورو" class="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-bold">
+                                <option v-for="s in state.subjects" :key="s.id" :value="s.id">{{ s.emoji }} {{ s.name }}</option>
+                            </select>
+                            <button type="button" @click="quickSubj(id => pomoSubjectId = id)" title="افزودن درس جدید" class="p-2 rounded-xl bg-emerald-600/15 border border-emerald-500/40 text-emerald-400 hover:bg-emerald-600/25"><l-icon name="plus" cls="w-4 h-4"></l-icon></button>
+                            <button v-if="pomoSubjectId" type="button" @click="openSubjectEditModal(pomoSubjectId)" title="ویرایش درس انتخاب‌شده" class="p-2 rounded-xl bg-indigo-600/15 border border-indigo-500/40 text-indigo-400 hover:bg-indigo-600/25"><l-icon name="pencil" cls="w-4 h-4"></l-icon></button>
+                        </div>
+                    </div>
+                    <div v-if="pomoSubjectId">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-bold text-slate-400">📖 مبحث/مباحث (چندانتخابی):</span>
+                            <div class="flex items-center gap-1">
+                                <button type="button" @click="openChapterModal(pomoSubjectId, null, null, id => pomoChapterIds.push(id))" class="text-xs px-2 py-0.5 rounded-lg bg-emerald-600/15 border border-emerald-500/40 text-emerald-400 font-bold">+ مبحث</button>
+                                <button v-if="pomoChapterIds.length === 1" type="button" @click="openChapterModal(pomoSubjectId, pomoChapterIds[0])" class="text-xs px-2 py-0.5 rounded-lg bg-indigo-600/15 border border-indigo-500/40 text-indigo-400 font-bold">✏️ ویرایش</button>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1 max-h-20 overflow-y-auto p-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl">
+                            <button v-for="c in getFlatSubjectChapters(pomoSubjectId)" :key="c.id" type="button" @click="toggleMultiValue(pomoChapterIds, c.id)"
+                                    :class="pomoChapterIds.includes(c.id) ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-300 border-slate-300 dark:border-slate-700'"
+                                    class="px-2 py-0.5 rounded-lg text-xs font-bold border transition">{{ c.path }}</button>
+                            <span v-if="!getFlatSubjectChapters(pomoSubjectId).length" class="text-xs text-slate-400 px-1">مبحثی ثبت نشده (+ مبحث بزنید)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- بخش کرنومتر آزاد -->
+                <div v-if="timerMode === 'stopwatch'" class="flex flex-col items-center space-y-5">
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[3rem] shadow-xl w-full aspect-square max-w-[320px] flex flex-col justify-center items-center relative overflow-hidden ring-8 ring-indigo-50 dark:ring-indigo-900/20">
+                        <span class="text-xs text-indigo-500 font-bold tracking-[0.2em] mb-4">⏱️ STUDY STOPWATCH</span>
+                        <div class="text-5xl font-mono font-black tracking-wider" dir="ltr" data-testid="timer-display">{{ fmtTime }}</div>
+                        <div class="flex gap-3 mt-8">
+                            <button type="button" v-if="!tIsRun" @click="tRun" aria-label="شروع کرنومتر" class="bg-indigo-600 hover:bg-indigo-700 text-white w-14 h-14 flex items-center justify-center rounded-2xl shadow-lg hover:scale-105 transition-transform"><l-icon name="play" cls="w-6 h-6 fill-current ml-0.5"></l-icon></button>
+                            <button type="button" v-if="tIsRun" @click="tStop" aria-label="توقف و ثبت کرنومتر" class="bg-rose-500 hover:bg-rose-600 text-white w-14 h-14 flex items-center justify-center rounded-2xl shadow-lg hover:scale-105 transition-transform"><l-icon name="square" cls="w-6 h-6 fill-current"></l-icon></button>
+                            <button type="button" @click="tReset" aria-label="صفر کردن کرنومتر" class="bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 w-14 h-14 flex items-center justify-center rounded-2xl hover:bg-slate-200 dark:hover:bg-slate-600 transition"><l-icon name="rotate-ccw" cls="w-6 h-6"></l-icon></button>
+                        </div>
+                    </div>
+                    <button type="button" @click="openLogModal({ subjectId: pomoSubjectId, chapterIds: [...pomoChapterIds], chapterId: pomoChapterIds[0] || '' })" class="px-4 py-2 rounded-xl border border-indigo-500/40 bg-indigo-500/10 text-indigo-400 font-bold text-xs hover:bg-indigo-500/20 transition">+ ثبت دستی پارت انجام‌شده (نمایش همزمان در پلنر و تاریخچه)</button>
+                </div>
+
+                <!-- بخش تکنیک پومودورو قابل تنظیم + تنظیمات آلارم ویندوز ۱۰ -->
+                <div v-else class="grid md:grid-cols-[1fr_340px] gap-4 items-start">
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-xl flex flex-col items-center text-center">
+                        <div class="flex items-center gap-2 mb-3">
+                            <button type="button" @click="switchPomoPhase('focus')" :class="pomoPhase === 'focus' ? 'bg-rose-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-400 border border-slate-700'" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition">🎯 تمرکز ({{ state.pomodoro.focusMin }}د)</button>
+                            <button type="button" @click="switchPomoPhase('break')" :class="pomoPhase === 'break' ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-900 text-slate-400 border border-slate-700'" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition">☕ استراحت ({{ state.pomodoro.breakMin }}د)</button>
+                        </div>
+
+                        <div class="w-60 h-60 rounded-full flex flex-col items-center justify-center relative my-2 border-8 transition-colors"
+                             :class="pomoPhase === 'focus' ? 'border-rose-500/35 bg-rose-500/5' : 'border-emerald-500/35 bg-emerald-500/5'">
+                            <span class="text-xs font-bold mb-1" :class="pomoPhase === 'focus' ? 'text-rose-400' : 'text-emerald-400'">
+                                {{ pomoPhase === 'focus' ? '🍅 زمان مطالعه عمیق' : '☕ زمان استراحت' }}
+                            </span>
+                            <div class="text-5xl font-mono font-black tracking-wider" dir="ltr" data-testid="pomo-display">{{ fmtPomoTime }}</div>
+                            <span class="text-xs text-slate-400 mt-2 font-bold">دور تکمیل‌شده: {{ pomoRounds }} 🔥</span>
+                        </div>
+
+                        <div class="flex gap-2.5 mt-4">
+                            <button type="button" v-if="!pomoIsRun" @click="pomoStart" aria-label="شروع پومودورو" class="bg-rose-600 hover:bg-rose-700 text-white px-5 h-12 flex items-center justify-center gap-2 rounded-2xl shadow-lg font-bold text-xs transition"><l-icon name="play" cls="w-4 h-4 fill-current"></l-icon> شروع</button>
+                            <button type="button" v-else @click="pomoPause" aria-label="توقف موقت پومودورو" class="bg-amber-500 hover:bg-amber-600 text-white px-5 h-12 flex items-center justify-center gap-2 rounded-2xl shadow-lg font-bold text-xs transition"><l-icon name="pause" cls="w-4 h-4 fill-current"></l-icon> مکث</button>
+                            <button type="button" @click="pomoReset" aria-label="ریست پومودورو" class="bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-200 w-12 h-12 flex items-center justify-center rounded-2xl hover:bg-slate-200 dark:hover:bg-slate-600 transition" title="ریست"><l-icon name="rotate-ccw" cls="w-4 h-4"></l-icon></button>
+                            <button type="button" @click="pomoFinishAndLog" aria-label="ثبت پارت پومودورو" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 h-12 flex items-center justify-center gap-1.5 rounded-2xl shadow font-bold text-xs transition" title="ثبت زمان سپری‌شده در پلنر و تاریخچه"><l-icon name="check" cls="w-4 h-4"></l-icon> ثبت</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 shadow-sm space-y-3.5">
+                        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-700 pb-2">
+                            <h3 class="text-sm font-bold flex items-center gap-1.5"><span>⚙️</span> تنظیمات پومودورو و زنگ آلارم</h3>
+                        </div>
+
+                        <div>
+                            <div class="text-xs font-bold text-slate-400 mb-1.5">بازه آماده (مطالعه / استراحت):</div>
+                            <div class="grid grid-cols-2 gap-1.5 text-xs font-bold">
+                                <button type="button" @click="applyPomoPreset(15, 5)" :class="isPomoPreset(15, 5) ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'" class="py-2 px-2 rounded-xl border transition">⚡ ۱۵ / ۵</button>
+                                <button type="button" @click="applyPomoPreset(25, 5)" :class="isPomoPreset(25, 5) ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'" class="py-2 px-2 rounded-xl border transition">🍅 ۲۵ / ۵</button>
+                                <button type="button" @click="applyPomoPreset(50, 10)" :class="isPomoPreset(50, 10) ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'" class="py-2 px-2 rounded-xl border transition">🔥 ۵۰ / ۱۰</button>
+                                <button type="button" @click="applyPomoPreset(90, 30)" :class="isPomoPreset(90, 30) ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'" class="py-2 px-2 rounded-xl border transition">🚀 ۱.۵س / ۰.۵س</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label for="pomo-focus-min" class="text-xs font-bold text-rose-400 block mb-1">🎯 تمرکز (دقیقه):</label>
+                                <input id="pomo-focus-min" type="number" min="1" max="300" v-model.number="pomoDraftFocus" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono font-bold text-center outline-none focus:border-rose-500">
+                                <span class="text-xs text-slate-400 block text-center mt-0.5">{{ formatDurationLabel(pomoDraftFocus) }}</span>
+                            </div>
+                            <div>
+                                <label for="pomo-break-min" class="text-xs font-bold text-emerald-400 block mb-1">☕ استراحت (دقیقه):</label>
+                                <input id="pomo-break-min" type="number" min="1" max="120" v-model.number="pomoDraftBreak" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono font-bold text-center outline-none focus:border-emerald-500">
+                                <span class="text-xs text-slate-400 block text-center mt-0.5">{{ formatDurationLabel(pomoDraftBreak) }}</span>
+                            </div>
+                        </div>
+
+                        <!-- رینگ‌تون آلارم ویندوز ۱۰ / کرنومتر -->
+                        <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold flex items-center gap-1.5"><l-icon name="bell" cls="w-4 h-4 text-amber-400"></l-icon> رینگ‌تون پایان زمان:</span>
+                                <button type="button" @click="testAlarmSound" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-400 text-xs font-bold flex items-center gap-1 transition">
+                                    <l-icon name="volume-2" cls="w-3.5 h-3.5"></l-icon> تست زنگ
+                                </button>
+                            </div>
+                            <select v-model="state.pomodoro.alarmSound" aria-label="انتخاب رینگ‌تون آلارم" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-bold">
+                                <option value="win10">🔔 زنگ آلارم ویندوز ۱۰ (Chimes ملودیک)</option>
+                                <option value="stopwatch">⏱️ زنگ کلاسیک استاپ‌واچ / کرنومتر</option>
+                                <option value="gentle">🎵 ملودی زنگ ملایم</option>
+                            </select>
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="text-slate-400 font-bold">بلندی صدا:</span>
+                                <input type="range" min="0.1" max="1" step="0.05" v-model.number="state.pomodoro.alarmVolume" aria-label="بلندی صدای زنگ" class="flex-1 accent-indigo-500">
+                                <span class="font-mono font-bold w-10 text-left">{{ Math.round((state.pomodoro.alarmVolume || 0.85) * 100) }}%</span>
+                            </div>
+                        </div>
+
+                        <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                            <input type="checkbox" v-model="state.pomodoro.autoSwitch" class="accent-indigo-600 rounded">
+                            <span>انتقال خودکار بین تمرکز و استراحت</span>
+                        </label>
+
+                        <button type="button" @click="saveCustomPomo" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-xl transition shadow-xs flex items-center justify-center gap-1.5">
+                            <l-icon name="pencil" cls="w-4 h-4"></l-icon> ذخیره و اعمال زمان دلخواه
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUBJECTS TAB (درخت پله‌ای + بوکمارک PDF-XChange + جدول + نمودار درختی + Drag & Drop) -->
+            <div v-show="currentTab === 'subjects'" class="max-w-5xl mx-auto space-y-4">
+                <header class="flex flex-wrap justify-between items-center gap-2.5 border-b border-slate-200 dark:border-slate-800 pb-3">
+                    <div>
+                        <h2 class="font-bold text-base md:text-lg flex items-center gap-1.5"><span>📚</span> مدیریت پله‌ای دروس، مباحث و بوکمارک‌ها</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">ساختار درختی چندسطحی (درس › فصل › مبحث › زیرمبحث)، جابه‌جایی با درگ و دراپ، بوکمارک (🔖)، نمای جدولی و نمودار درختی.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex gap-1 bg-white dark:bg-slate-800 p-1 rounded-xl border border-slate-300 dark:border-slate-700">
+                            <button type="button" @click="subjectsViewMode = 'tree'" :class="subjectsViewMode === 'tree' ? 'bg-indigo-600 text-white' : 'text-slate-500 dark:text-slate-300'" class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1"><l-icon name="list" cls="w-3.5 h-3.5"></l-icon> درختی / بوکمارک</button>
+                            <button type="button" @click="subjectsViewMode = 'table'" :class="subjectsViewMode === 'table' ? 'bg-indigo-600 text-white' : 'text-slate-500 dark:text-slate-300'" class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1"><l-icon name="table" cls="w-3.5 h-3.5"></l-icon> جدولی</button>
+                            <button type="button" @click="subjectsViewMode = 'diagram'" :class="subjectsViewMode === 'diagram' ? 'bg-indigo-600 text-white' : 'text-slate-500 dark:text-slate-300'" class="px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1"><l-icon name="git-branch" cls="w-3.5 h-3.5"></l-icon> نمودار درختی</button>
+                        </div>
+                        <button type="button" @click="onlyBookmarkedChapters = !onlyBookmarkedChapters"
+                                :class="onlyBookmarkedChapters ? 'bg-amber-500/20 border-amber-500 text-amber-400' : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400'"
+                                class="px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 transition">
+                            <l-icon name="bookmark" cls="w-3.5 h-3.5"></l-icon> فقط بوکمارک‌ها
+                        </button>
+                        <button type="button" @click="quickSubj()" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 rounded-xl font-bold flex items-center gap-1 shadow-xs transition">
+                            <l-icon name="plus" cls="w-4 h-4"></l-icon> درس جدید
+                        </button>
+                    </div>
+                </header>
+
+                <!-- ۱. نمای درختی / بوکمارک با درگ‌اند‌دراپ -->
+                <div v-if="subjectsViewMode === 'tree'" class="grid md:grid-cols-2 gap-4">
+                    <div v-for="sub in state.subjects" :key="sub.id" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl shadow-xs">
+                        <div class="flex items-center gap-2 mb-3">
+                            <label class="w-9 h-9 rounded-xl border border-slate-300 dark:border-slate-600 relative cursor-pointer overflow-hidden shrink-0" title="تغییر رنگ درس">
+                                <div class="absolute inset-0" :style="{ background: sub.color }"></div>
+                                <input type="color" v-model="sub.color" :aria-label="'رنگ درس ' + sub.name" class="opacity-0 absolute inset-0 cursor-pointer">
+                            </label>
+                            <input type="text" v-model="sub.emoji" :aria-label="'ایموجی درس ' + sub.name" class="w-10 text-center text-base border bg-slate-50 dark:bg-slate-900 dark:border-slate-700 rounded-xl h-9">
+                            <input type="text" v-model="sub.name" :aria-label="'نام درس ' + sub.name" class="font-black flex-1 text-sm bg-transparent border-b border-dashed border-slate-300 dark:border-slate-700 outline-none focus:border-indigo-500 min-w-0">
+                            <button type="button" @click="openSubjectEditModal(sub)" :aria-label="'ویرایش درس ' + sub.name" class="text-indigo-400 hover:bg-indigo-500/10 p-1.5 rounded-lg"><l-icon name="pencil" cls="w-4 h-4"></l-icon></button>
+                            <button type="button" @click="deleteSubject(sub.id)" :aria-label="'حذف درس ' + sub.name" class="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg"><l-icon name="trash-2" cls="w-4 h-4"></l-icon></button>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <div class="text-xs font-bold text-slate-400 mb-2 flex items-center justify-between">
+                                <span>📖 درخت فصول و مباحث (قابل کشیدن و زیرمجموعه‌کردن):</span>
+                                <span>{{ getFlatSubjectChapters(sub.id).length }} مورد</span>
+                            </div>
+                            <ul class="space-y-1 max-h-80 overflow-y-auto pr-1">
+                                <chapter-tree-node
+                                    v-for="c in sub.chapters" :key="c.id"
+                                    :node="c" :subject="sub" :depth="0"
+                                    :only-bookmarked="onlyBookmarkedChapters"
+                                    :get-logged-count="getChapterLoggedCount"
+                                    :drag-state="chapterDragState"
+                                    @edit="({ subId, node }) => openChapterModal(subId, node)"
+                                    @add-child="({ subId, parentId }) => openChapterModal(subId, null, parentId)"
+                                    @delete="({ subId, nodeId }) => deleteChapter(subId, nodeId)"
+                                    @toggle-bookmark="toggleChapterBookmark"
+                                    @indent="indentChapterNode"
+                                    @outdent="outdentChapterNode"
+                                    @drag-start="onChapterDragStart"
+                                    @drag-over="onChapterDragOver"
+                                    @drop-node="onChapterDropNode"
+                                />
+                                <li v-if="!sub.chapters || !sub.chapters.length" class="text-xs text-slate-400 py-3 text-center">سرفصلی ثبت نشده است.</li>
+                            </ul>
+                        </div>
+                        <button type="button" @click="openChapterModal(sub.id, null)" class="mt-3 w-full bg-slate-100 dark:bg-slate-700/70 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-600 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 transition">+ افزودن فصل / مبحث ریشه</button>
+                    </div>
+                </div>
+
+                <!-- ۲. نمای جدولی مباحث -->
+                <div v-else-if="subjectsViewMode === 'table'" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-x-auto">
+                    <table class="w-full text-xs text-right whitespace-nowrap table-auto border-collapse">
+                        <thead class="bg-slate-50 dark:bg-slate-900/70 border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="p-2.5">بوکمارک</th>
+                                <th class="p-2.5">درس</th>
+                                <th class="p-2.5">مسیر پله‌ای مبحث</th>
+                                <th class="p-2.5">تخمین زمان</th>
+                                <th class="p-2.5">کارکرد ثبت‌شده</th>
+                                <th class="p-2.5 text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-bold">
+                            <tr v-for="row in allChaptersTableRows" :key="row.id" class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+                                <td class="p-2.5">
+                                    <button type="button" @click="toggleChapterBookmark(row.node)" :class="row.bookmarked ? 'text-amber-400' : 'text-slate-400'">
+                                        <l-icon name="bookmark" :cls="row.bookmarked ? 'w-4 h-4 fill-current' : 'w-4 h-4'"></l-icon>
+                                    </button>
+                                </td>
+                                <td class="p-2.5">{{ row.subject.emoji }} {{ row.subject.name }}</td>
+                                <td class="p-2.5" :style="{ paddingRight: (row.depth * 18 + 10) + 'px' }">{{ row.path }}</td>
+                                <td class="p-2.5 font-mono">{{ row.estMinutes }} دقیقه</td>
+                                <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">{{ row.loggedCount }} پارت ({{ row.loggedMinutes }}د)</span></td>
+                                <td class="p-2.5 text-center">
+                                    <button type="button" @click="openChapterModal(row.subject.id, null, row.id)" class="text-emerald-400 p-1 ml-1" title="افزودن زیرمبحث"><l-icon name="plus" cls="w-3.5 h-3.5"></l-icon></button>
+                                    <button type="button" @click="openChapterModal(row.subject.id, row.node)" class="text-indigo-400 p-1 ml-1" title="ویرایش"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon></button>
+                                    <button type="button" @click="deleteChapter(row.subject.id, row.id)" class="text-rose-500 p-1" title="حذف"><l-icon name="trash-2" cls="w-3.5 h-3.5"></l-icon></button>
+                                </td>
+                            </tr>
+                            <tr v-if="!allChaptersTableRows.length"><td colspan="6" class="text-center py-8 text-slate-400">موردی برای نمایش در جدول وجود ندارد.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- ۳. نمای نمودار درختی (Tree Diagram) -->
+                <div v-else class="grid md:grid-cols-2 gap-4">
+                    <div v-for="sub in state.subjects" :key="'diag-'+sub.id" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl shadow-xs overflow-x-auto">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl font-black text-sm text-white mb-3 shadow-xs" :style="{ backgroundColor: sub.color }">
+                            <span>{{ sub.emoji }}</span>
+                            <span>{{ sub.name }}</span>
+                            <button type="button" @click="openChapterModal(sub.id, null)" class="bg-white/20 hover:bg-white/30 px-2 py-0.5 rounded-lg text-xs">+</button>
+                        </div>
+                        <div class="space-y-1">
+                            <chapter-diagram-node
+                                v-for="c in sub.chapters" :key="c.id"
+                                :node="c" :subject="sub" :get-logged-count="getChapterLoggedCount"
+                                @edit="({ subId, node }) => openChapterModal(subId, node)"
+                                @add-child="({ subId, parentId }) => openChapterModal(subId, null, parentId)" />
+                            <div v-if="!sub.chapters || !sub.chapters.length" class="text-xs text-slate-400 pr-4">بدون شاخه</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LEITNER TAB -->
+            <div v-show="currentTab === 'leitner'" class="max-w-3xl mx-auto space-y-4">
+                <header class="flex justify-between items-center">
+                    <div>
+                        <h2 class="font-bold text-base md:text-lg flex items-center gap-1.5"><span>🧠</span> جعبه لایتنر هوشمند (۵ مرحله‌ای)</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">مرور فلش‌کارت‌ها بر مبنای فواصل یادگیری علمی</p>
+                    </div>
+                    <button type="button" @click="openCardModal(null)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs px-3.5 py-2 rounded-xl font-bold flex items-center gap-1 shadow-xs transition">
+                        <l-icon name="plus" cls="w-4 h-4"></l-icon> کارت جدید
+                    </button>
+                </header>
+                <div class="grid grid-cols-5 gap-2 p-3 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs text-center">
+                    <div v-for="b in 5" :key="b" class="py-1" :data-testid="'leitner-box-' + b">
+                        <div class="text-xs text-slate-400 font-bold">📦 باکس {{ b }}</div>
+                        <div class="text-lg font-black text-indigo-600 dark:text-indigo-400 mt-0.5">{{ leitnerCount(b) }}</div>
+                    </div>
+                </div>
+                <div v-if="activeCard" class="bg-white dark:bg-slate-800 p-6 md:p-8 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-md mt-4 min-h-[290px] flex flex-col justify-between text-center mx-auto max-w-lg">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-mono text-slate-400 border border-slate-200 dark:border-slate-700 rounded-full px-3 py-0.5">BOX {{ activeCard.stage }} | باقی‌مانده امروز: {{ dueCards.length }}</span>
+                        <button type="button" @click="openCardModal(activeCard)" class="text-indigo-400 hover:bg-indigo-500/10 px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon> ویرایش</button>
+                    </div>
+                    <div>
+                        <div class="text-base font-extrabold whitespace-pre-wrap mt-1">{{ activeCard.front }}</div>
+                        <img v-if="activeCard.imgF" :src="activeCard.imgF" alt="تصویر روی کارت" class="max-h-36 mx-auto rounded-lg border dark:border-slate-700 mt-3 object-contain">
+                    </div>
+                    <div v-if="!showCardAns" class="pt-6">
+                        <button type="button" @click="showCardAns = true" class="w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 text-xs py-2.5 font-bold rounded-xl transition">👁️ مشاهده پاسخ کارت</button>
+                    </div>
+                    <div v-else class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700 space-y-4">
+                        <div class="text-sm text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-50 dark:bg-slate-900/60 p-4 border border-emerald-200 dark:border-slate-700 rounded-xl whitespace-pre-wrap text-right leading-relaxed">{{ activeCard.back }}</div>
+                        <img v-if="activeCard.imgB" :src="activeCard.imgB" alt="تصویر پشت کارت" class="max-h-36 mx-auto rounded-lg border dark:border-slate-700 object-contain">
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <button type="button" @click="answerCard(false)" class="text-xs bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-500 font-bold py-2.5 rounded-xl transition">❌ بلد نبودم (برگشت به ۱)</button>
+                            <button type="button" @click="answerCard(true)" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-xs transition">✅ حفظ بودم (ارتقاء مرحله)</button>
+                        </div>
+                    </div>
+                </div>
+                <div v-else class="py-16 text-center text-slate-400 text-sm font-bold border-2 border-dashed border-slate-200 dark:border-slate-800 rounded-3xl mt-4">
+                    کارت دیگری برای مرور امروز وجود ندارد! عالی پیش رفتی 🎉
+                </div>
+                <div v-if="state.leitner.length" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold flex items-center gap-1.5"><span>🗂️</span> مدیریت کارت‌ها ({{ state.leitner.length }} کارت)</h3>
+                        <button type="button" @click="showAllCardsList = !showAllCardsList" class="text-xs font-bold text-indigo-400 hover:underline">{{ showAllCardsList ? 'بستن لیست' : 'مشاهده و ویرایش کارت‌ها' }}</button>
+                    </div>
+                    <div v-if="showAllCardsList" class="space-y-2 max-h-64 overflow-y-auto pt-2">
+                        <div v-for="c in state.leitner" :key="c.id" class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-700/70 text-xs">
+                            <div class="min-w-0 flex-1">
+                                <div class="font-bold truncate">{{ c.front }}</div>
+                                <div class="text-slate-400 truncate mt-0.5">{{ c.back }} • باکس {{ c.stage }}</div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" @click="openCardModal(c)" class="text-indigo-400 p-1.5"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon></button>
+                                <button type="button" @click="deleteCard(c.id)" class="text-rose-500 p-1.5"><l-icon name="trash-2" cls="w-3.5 h-3.5"></l-icon></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXAMS & PERCENTAGE TAB (چندانتخابی درس + تارگت آزمون و درصد) -->
+            <div v-show="currentTab === 'exams'" class="max-w-6xl mx-auto space-y-4">
+                <header class="flex flex-wrap justify-between items-center gap-2.5">
+                    <div>
+                        <h2 class="font-bold text-base md:text-lg flex items-center gap-1.5"><span>📝</span> آزمون‌ها، درصدها و تحلیل نقاط ضعف</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">نتایج آزمون‌های خود را ثبت کنید تا پیشرفت و نقاط ضعف خود را نسبت به هدف (%) بررسی کنید.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="relative">
+                            <button type="button" @click="examSubDropOpen = !examSubDropOpen" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-bold py-2 px-3 rounded-xl text-xs flex items-center gap-2">
+                                <span>📚 {{ getMultiSubLabel(examFilterSubs) }}</span>
+                                <l-icon name="chevron-down" cls="w-4 h-4"></l-icon>
+                            </button>
+                            <div v-if="examSubDropOpen" class="absolute left-0 mt-1 w-56 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-2 z-30 space-y-1 max-h-60 overflow-y-auto">
+                                <button type="button" @click="examFilterSubs = []; build_exam_charts()" class="w-full text-right text-xs font-bold px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-indigo-400">نمایش همه درس‌ها</button>
+                                <label v-for="s in state.subjects" :key="s.id" class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer text-xs font-bold">
+                                    <input type="checkbox" :checked="examFilterSubs.includes(s.id)" @change="toggleFilterSub(examFilterSubs, s.id, build_exam_charts)" class="accent-indigo-500">
+                                    <span>{{ s.emoji }} {{ s.name }}</span>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="button" @click="openExamModal(null)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+                            <l-icon name="plus" cls="w-4 h-4"></l-icon> ثبت آزمون جدید
+                        </button>
+                    </div>
+                </header>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs">
+                        <span class="text-xs text-slate-400 font-bold block">📊 میانگین درصد (هدف: {{ state.targets.targetExamPercent }}%)</span>
+                        <span class="text-2xl font-black mt-1.5 block" :class="Number(examStats.avgPercent) >= state.targets.targetExamPercent ? 'text-emerald-400' : 'text-indigo-400'" data-testid="exam-avg-percent">{{ examStats.avgPercent }}%</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs">
+                        <span class="text-xs text-slate-400 font-bold block">💪 قوی‌ترین درس</span>
+                        <span class="text-sm font-black text-emerald-400 mt-2 block truncate" data-testid="exam-strongest">{{ examStats.strongest }}</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs">
+                        <span class="text-xs text-slate-400 font-bold block">⚠️ ضعیف‌ترین درس</span>
+                        <span class="text-sm font-black text-rose-400 mt-2 block truncate" data-testid="exam-weakest">{{ examStats.weakest }}</span>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs">
+                        <span class="text-xs text-slate-400 font-bold block">🗂️ آزمون‌های ثبت‌شده / هدف هفتگی</span>
+                        <span class="text-2xl font-black text-amber-400 mt-1.5 block">{{ filteredExams.length }} <span class="text-xs font-bold text-slate-400">({{ weeklyExamCount }}/{{ state.targets.weeklyExams }} هفته)</span></span>
+                    </div>
+                </div>
+
+                <div v-if="!filteredExams.length" class="text-sm font-bold text-center py-14 bg-white dark:bg-slate-800 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl text-slate-400">
+                    📝 آزمونی در این فیلتر ثبت نشده است.
+                </div>
+                <div v-show="filteredExams.length" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl shadow-xs h-[300px] flex flex-col">
+                        <h3 class="text-xs font-bold text-indigo-400 mb-2">📈 روند پیشرفت درصد آزمون‌ها در طول زمان</h3>
+                        <div class="flex-1 min-h-0 relative"><canvas id="c-exam-trend" data-testid="chart-exam-trend"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl shadow-xs h-[300px] flex flex-col">
+                        <h3 class="text-xs font-bold text-rose-400 mb-2">🎯 مقایسه میانگین درصد دروس (تشخیص نقاط ضعف)</h3>
+                        <div class="flex-1 min-h-0 relative"><canvas id="c-exam-subjects" data-testid="chart-exam-subjects"></canvas></div>
+                    </div>
+                </div>
+
+                <div v-if="filteredExams.length" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-x-auto">
+                    <h3 class="text-sm font-bold mb-3">📋 تاریخچه آزمون‌های ثبت‌شده ({{ filteredExams.length }} مورد)</h3>
+                    <table class="w-full text-xs text-right text-slate-600 dark:text-slate-300 whitespace-nowrap table-auto border-collapse">
+                        <thead class="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="p-2.5">تاریخ</th><th class="p-2.5">درس</th><th class="p-2.5">عنوان آزمون</th><th class="p-2.5">سوالات</th><th class="p-2.5">درصد</th><th class="p-2.5 text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-bold">
+                            <tr v-for="ex in filteredExams" :key="ex.id" class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
+                                <td class="p-2.5 font-mono" dir="ltr">{{ ex.date }}</td>
+                                <td class="p-2.5">{{ getSubjEmoji(ex.subjectId) }} {{ getSubjectName(ex.subjectId) }}</td>
+                                <td class="p-2.5 text-slate-400 font-normal">{{ ex.title || 'آزمون عادی' }}</td>
+                                <td class="p-2.5 font-mono">{{ ex.totalQuestions }} سوال</td>
+                                <td class="p-2.5"><span class="px-2.5 py-0.5 rounded-md font-mono" :class="ex.percent >= 70 ? 'bg-emerald-500/15 text-emerald-400' : (ex.percent >= 45 ? 'bg-amber-500/15 text-amber-400' : 'bg-rose-500/15 text-rose-400')">{{ ex.percent }}%</span></td>
+                                <td class="p-2.5 text-center">
+                                    <button type="button" @click="openExamModal(ex)" class="text-indigo-400 p-1 ml-1"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon></button>
+                                    <button type="button" @click="deleteExam(ex.id)" class="text-rose-500 p-1"><l-icon name="trash-2" cls="w-3.5 h-3.5"></l-icon></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ANALYTICS TAB (بازه فشرده کامل + فیلتر چندانتخابی + جداسازی و انتخاب نمودار ساعت/تست + کلیک جزئیات) -->
+            <div v-show="currentTab === 'analytics'" class="max-w-6xl mx-auto space-y-4">
+                <div class="bg-white dark:bg-slate-800 p-3.5 rounded-2xl shadow-xs border border-slate-200 dark:border-slate-700 flex flex-wrap gap-3 text-xs items-center justify-between">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-bold text-slate-400">📅 بازه:</span>
+                            <select v-model="fType" @change="build_charts" aria-label="بازه زمانی آنالیز" class="bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold py-2 px-3 rounded-xl text-xs cursor-pointer">
+                                <option v-for="r in TIME_RANGE_OPTIONS" :key="r.key" :value="r.key">{{ r.label }}</option>
+                            </select>
+                        </div>
+
+                        <!-- فیلتر چندانتخابی درس‌ها -->
+                        <div class="relative">
+                            <button type="button" @click="analyticsSubDropOpen = !analyticsSubDropOpen" class="bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-bold py-2 px-3 rounded-xl text-xs flex items-center gap-2">
+                                <span>📚 {{ getMultiSubLabel(filterSubs) }}</span>
+                                <l-icon name="chevron-down" cls="w-4 h-4"></l-icon>
+                            </button>
+                            <div v-if="analyticsSubDropOpen" class="absolute right-0 mt-1 w-56 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl p-2 z-30 space-y-1 max-h-64 overflow-y-auto">
+                                <button type="button" @click="filterSubs = []; build_charts()" class="w-full text-right text-xs font-bold px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-indigo-400">انتخاب همه (حذف فیلتر)</button>
+                                <label v-for="s in state.subjects" :key="s.id" class="flex items-center gap-2 px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer text-xs font-bold">
+                                    <input type="checkbox" :checked="filterSubs.includes(s.id)" @change="toggleFilterSub(filterSubs, s.id, build_charts)" class="accent-indigo-500">
+                                    <span>{{ s.emoji }} {{ s.name }}</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- تیک انتخاب سری‌های نمودار و جداسازی ساعت/تست -->
+                    <div class="flex flex-wrap items-center gap-3 bg-slate-50 dark:bg-slate-900/70 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <label class="flex items-center gap-1.5 cursor-pointer font-bold text-indigo-400">
+                            <input type="checkbox" v-model="showHoursSeries" class="accent-indigo-500">
+                            <span>⏱️ ساعت مطالعه</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer font-bold text-emerald-400">
+                            <input type="checkbox" v-model="showTestsSeries" class="accent-emerald-500">
+                            <span>🎯 تعداد تست</span>
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer font-bold text-slate-300 border-r border-slate-300 dark:border-slate-700 pr-3">
+                            <input type="checkbox" v-model="separateTrendCharts" class="accent-purple-500">
+                            <span>نمودار جداگانه</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div v-if="!repHistory.length" class="text-sm font-bold text-center py-12 bg-white dark:bg-slate-800 border dark:border-slate-700 rounded-2xl opacity-75">
+                    📊 هیچ داده‌ای در این فیلتر یا بازه ثبت نشده است.
+                </div>
+
+                <div v-show="repHistory.length" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <template v-if="separateTrendCharts">
+                        <div v-show="showHoursSeries" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl shadow-xs h-[290px] flex flex-col" :class="!showTestsSeries ? 'md:col-span-2' : ''">
+                            <h3 class="text-xs font-bold text-indigo-400 mb-2">📈 روند ساعات مطالعه (برای جزئیات روی نقطه کلیک کنید)</h3>
+                            <div class="flex-1 min-h-0 relative"><canvas id="c-hours" data-testid="chart-hours"></canvas></div>
+                        </div>
+                        <div v-show="showTestsSeries" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl shadow-xs h-[290px] flex flex-col" :class="!showHoursSeries ? 'md:col-span-2' : ''">
+                            <h3 class="text-xs font-bold text-emerald-400 mb-2">🎯 روند تعداد تست (برای جزئیات روی ستون کلیک کنید)</h3>
+                            <div class="flex-1 min-h-0 relative"><canvas id="c-tests" data-testid="chart-tests"></canvas></div>
+                        </div>
+                    </template>
+                    <div v-else-if="showHoursSeries || showTestsSeries" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl shadow-xs md:col-span-2 h-[310px] flex flex-col">
+                        <h3 class="text-xs font-bold text-indigo-400 mb-2">📈 مقایسه ستونی ساعت مطالعه و تست (کلیک برای جزئیات)</h3>
+                        <div class="flex-1 min-h-0 relative"><canvas id="c-combo" data-testid="chart-combo"></canvas></div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl shadow-xs h-[290px] flex flex-col">
+                        <h3 class="text-xs font-bold mb-2 text-center">🍩 سهم زمان مطالعه به تفکیک درس (کلیک کنید)</h3>
+                        <div class="flex-1 min-h-0 relative"><canvas id="c-pie" data-testid="chart-pie"></canvas></div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-4 rounded-2xl shadow-xs h-[290px] flex flex-col">
+                        <h3 class="text-xs font-bold mb-2 text-center">🕒 توزیع ساعات در شبانه‌روز (روی ساعت کلیک کنید تا ببینید چه خوانده‌اید)</h3>
+                        <div class="flex-1 min-h-0 relative"><canvas id="c-bar" data-testid="chart-bar"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- History Table -->
+                <div v-if="repHistory.length" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-xs overflow-x-auto">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-sm font-bold">🧾 ریز گزارش‌های ثبت‌شده ({{ repHistory.length }} پارت)</h3>
+                        <button type="button" @click="limitH = !limitH" class="text-xs bg-slate-100 dark:bg-slate-700 border border-slate-300 dark:border-slate-600 px-3 py-1 rounded-lg font-bold">{{ limitH ? 'نمایش تمام تاریخچه' : 'فقط ۱۰ مورد اخیر' }}</button>
+                    </div>
+                    <table class="w-full text-xs text-right text-slate-600 dark:text-slate-300 whitespace-nowrap table-auto border-collapse">
+                        <thead class="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700">
+                            <tr>
+                                <th class="p-2.5">تاریخ</th><th class="p-2.5">ساعت</th><th class="p-2.5">درس / مبحث / نوع پارت</th><th class="p-2.5">مدت زمان</th><th class="p-2.5">تست / کیفیت</th><th class="p-2.5 text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-bold">
+                            <tr v-for="s in (limitH ? repHistory.slice(0, 10) : repHistory)" :key="s.id" class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
+                                <td class="p-2.5 font-mono" dir="ltr">{{ s.date }}</td>
+                                <td class="p-2.5 font-mono">{{ s.startTime || '--:--' }}</td>
+                                <td class="p-2.5">
+                                    <span v-if="s.isBreak" class="text-orange-400 bg-orange-950/40 px-2 py-0.5 rounded-md">☕ استراحت: {{ s.type }}</span>
+                                    <span v-else class="text-slate-800 dark:text-white">{{ getSubjEmoji(s.subjectId) }} {{ getSubjectName(s.subjectId) }}
+                                        <span v-if="getChaptersSummary(s.subjectId, s.chapterIds, s.chapterId)" class="text-indigo-400">[{{ getChaptersSummary(s.subjectId, s.chapterIds, s.chapterId) }}]</span>
+                                        <span class="font-normal opacity-75">({{ s.type }})</span>
+                                    </span>
+                                </td>
+                                <td class="p-2.5"><span class="bg-emerald-500/15 text-emerald-400 px-2 py-0.5 rounded-md">{{ s.duration }} دقیقه</span></td>
+                                <td class="p-2.5">
+                                    <span v-if="!s.isBreak">{{ s.tests }} تست | کیفیت: {{ s.rating }}/۱۰</span>
+                                    <span v-else class="text-slate-400">-</span>
+                                </td>
+                                <td class="p-2.5 text-center">
+                                    <button type="button" @click="openLogModal(s)" class="text-indigo-400 p-1 ml-1"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon></button>
+                                    <button type="button" @click="deleteSession(s.id)" class="text-rose-500 p-1"><l-icon name="trash-2" cls="w-3.5 h-3.5"></l-icon></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SETTINGS & GITHUB SYNC TAB -->
+            <div v-show="currentTab === 'settings'" class="max-w-2xl mx-auto space-y-4 mt-2">
+                <!-- اهداف کامل روزانه، تست، آزمون و استمرار دولینگویی -->
+                <div class="bg-white dark:bg-slate-800 p-5 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-4">
+                    <h3 class="font-bold text-sm border-b border-slate-200 dark:border-slate-700 pb-2 flex items-center gap-1.5"><span>🎯</span> هدف‌گذاری مطالعه، تست، آزمون و استمرار (Duolingo Style)</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                        <div>
+                            <label for="set-dh" class="text-xs font-bold text-slate-400 block mb-1">هدف ساعت مطالعه روزانه:</label>
+                            <input id="set-dh" type="number" step="0.5" min="0" v-model.number="state.targets.dailyHours" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono font-bold text-center">
+                        </div>
+                        <div>
+                            <label for="set-dt" class="text-xs font-bold text-slate-400 block mb-1">هدف تعداد تست روزانه:</label>
+                            <input id="set-dt" type="number" min="0" v-model.number="state.targets.dailyTests" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono font-bold text-center">
+                        </div>
+                        <div>
+                            <label for="set-we" class="text-xs font-bold text-slate-400 block mb-1">هدف آزمون هفتگی:</label>
+                            <input id="set-we" type="number" min="0" v-model.number="state.targets.weeklyExams" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono font-bold text-center">
+                        </div>
+                        <div>
+                            <label for="set-ep" class="text-xs font-bold text-slate-400 block mb-1">هدف میانگین درصد آزمون (%):</label>
+                            <input id="set-ep" type="number" min="0" max="100" v-model.number="state.targets.targetExamPercent" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono font-bold text-center">
+                        </div>
+                        <div class="col-span-2">
+                            <label for="set-sg" class="text-xs font-bold text-orange-400 block mb-1">🔥 هدف استمرار چندروزه پشت سر هم (مثل دولینگو):</label>
+                            <div class="flex flex-wrap gap-1.5 items-center">
+                                <button v-for="sg in [3,7,14,30,60,100]" :key="sg" type="button" @click="state.targets.streakGoalDays = sg"
+                                        :class="state.targets.streakGoalDays === sg ? 'bg-orange-600 text-white border-orange-500' : 'bg-slate-100 dark:bg-slate-900 text-slate-400 border-slate-700'"
+                                        class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition">{{ sg }} روز</button>
+                                <input id="set-sg" type="number" min="1" v-model.number="state.targets.streakGoalDays" class="w-20 bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-1.5 rounded-xl text-xs font-mono font-bold text-center">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- همگام‌سازی گیتهاب (Private Gist Sync + راهنما) -->
+                <div class="bg-white dark:bg-slate-800 p-5 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-3.5">
+                    <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2">
+                        <h3 class="font-bold text-sm flex items-center gap-2"><l-icon name="github" cls="w-4 h-4"></l-icon> همگام‌سازی با گیتهاب (GitHub Gist)</h3>
+                        <button type="button" @click="ghSync.guideOpen = !ghSync.guideOpen" class="text-xs font-bold text-indigo-400 hover:underline">{{ ghSync.guideOpen ? 'بستن راهنما' : '📖 راهنمای ساخت توکن و سینک' }}</button>
+                    </div>
+
+                    <div v-if="ghSync.guideOpen" class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-indigo-500/30 text-xs leading-relaxed space-y-1.5 text-slate-300">
+                        <div class="font-bold text-indigo-400">نحوه همگام‌سازی گیتهاب در ۳ مرحله:</div>
+                        <div>۱. در حساب GitHub وارد <b>Settings → Developer settings → Personal access tokens → Tokens (classic)</b> شوید و یک توکن فقط با تیک <b>gist</b> بسازید.</div>
+                        <div>۲. توکن را در کادر زیر وارد کنید و روی <b>«ارسال به گیتهاب»</b> بزنید؛ برنامه یک Private Gist می‌سازد و کد Gist ID را خودش ذخیره می‌کند.</div>
+                        <div>۳. در دستگاه یا مرورگر دیگر، کافی است همان توکن و Gist ID را وارد کرده و <b>«دریافت از گیتهاب»</b> را بزنید (توکن فقط در مرورگر خودتان ذخیره می‌شود و در فایل پشتیبان لو نمی‌رود).</div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-3">
+                        <div>
+                            <label for="gh-token" class="text-xs font-bold text-slate-400 block mb-1">توکن گیتهاب (Personal Access Token):</label>
+                            <input id="gh-token" type="password" v-model="ghSync.token" placeholder="ghp_..." dir="ltr" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono">
+                        </div>
+                        <div>
+                            <label for="gh-gist" class="text-xs font-bold text-slate-400 block mb-1">شناسه Gist (اولین بار خالی بگذارید تا ساخته شود):</label>
+                            <input id="gh-gist" type="text" v-model="ghSync.gistId" placeholder="خودکار ساخته می‌شود..." dir="ltr" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" @click="testGithubConnection" :disabled="ghSync.busy" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-900 hover:border-indigo-400 text-xs font-bold transition">تست اتصال</button>
+                        <button type="button" @click="pushToGithub" :disabled="ghSync.busy" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition"><l-icon name="upload-cloud" cls="w-4 h-4"></l-icon> ارسال به گیتهاب (Push)</button>
+                        <button type="button" @click="pullFromGithub" :disabled="ghSync.busy" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition"><l-icon name="download-cloud" cls="w-4 h-4"></l-icon> دریافت از گیتهاب (Pull)</button>
+                    </div>
+                    <div v-if="ghSync.statusMsg || ghSync.lastSyncedAt" class="text-xs font-bold text-slate-400 flex flex-wrap justify-between gap-2 pt-1">
+                        <span>{{ ghSync.statusMsg }}</span>
+                        <span v-if="ghSync.lastSyncedAt">آخرین سینک: {{ ghSync.lastSyncedAt }}</span>
+                    </div>
+                </div>
+
+                <!-- پشتیبان‌گیری آفلاین لوکال -->
+                <div class="bg-white dark:bg-slate-800 p-5 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xs space-y-3">
+                    <h3 class="font-bold text-sm border-b border-slate-200 dark:border-slate-700 pb-2 flex items-center gap-1.5"><span>💾</span> پشتیبان‌گیری آفلاین (بدون نیاز به اینترنت)</h3>
+                    <div class="grid sm:grid-cols-2 gap-2.5">
+                        <button type="button" @click="downloadJson" class="text-white bg-indigo-600 hover:bg-indigo-700 px-4 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition shadow-sm text-xs">
+                            <l-icon name="download-cloud" cls="w-4 h-4"></l-icon> دانلود فایل پشتیبان (JSON)
+                        </button>
+                        <button type="button" @click="copyBackupJson" class="border border-slate-300 dark:border-slate-600 bg-slate-100 dark:bg-slate-900 hover:border-indigo-400 px-4 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition text-xs">
+                            <l-icon name="copy" cls="w-4 h-4"></l-icon> کپی کامل دیتا (JSON)
+                        </button>
+                    </div>
+                    <label class="w-full text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 px-4 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 border border-dashed border-indigo-300 dark:border-indigo-800 cursor-pointer text-center transition text-xs">
+                        <l-icon name="upload-cloud" cls="w-4 h-4"></l-icon> بازیابی اطلاعات از فایل قبلی
+                        <input type="file" @change="uploadJson" accept=".json" hidden>
+                    </label>
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-700">
+                        <button type="button" @click="hardReset" class="w-full text-xs font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-300 dark:border-rose-900 py-2.5 rounded-xl transition">بازنشانی کامل نرم‌افزار به حالت اولیه ⚠️</button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- 🔹 مودال‌ها (Modals) 🔹 -->
+
+        <!-- ۱. مودال ثبت/ویرایش پارت پلنر (با هدف تست، چندانتخابی مبحث و نوع پارت، و +/✏️ درجا) -->
+        <div v-if="taskModOpen" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="taskModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden border border-slate-200 dark:border-slate-700 max-h-[90vh]" role="dialog" aria-modal="true" aria-label="ثبت یا ویرایش پارت">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 font-bold flex justify-between items-center text-sm">
+                    <span class="text-indigo-400">{{ tkEditingId ? '✏️ ویرایش پارت برنامه‌ریزی' : '➕ پارت مطالعه جدید' }}</span>
+                    <button type="button" @click="taskModOpen=false" aria-label="بستن پنجره"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <form @submit.prevent="saveTkModal" class="flex flex-col overflow-hidden">
+                    <div class="p-4 space-y-3 overflow-y-auto">
+                        <input v-model="tkData.title" placeholder="عنوان: مثلاً مطالعه ۳ ساعته زیست + ۵۰ تست..." aria-label="عنوان پارت" autofocus class="w-full text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2.5 rounded-xl outline-none focus:border-indigo-500">
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="text-xs font-bold text-slate-400 block mb-1">درس:</label>
+                                <div class="flex items-center gap-1">
+                                    <select v-model="tkData.subjectId" aria-label="انتخاب درس" class="flex-1 min-w-0 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl font-bold">
+                                        <option value="">-- بدون درس --</option>
+                                        <option v-for="s in state.subjects" :key="s.id" :value="s.id">{{ s.emoji }} {{ s.name }}</option>
+                                    </select>
+                                    <button type="button" @click="quickSubj(id => tkData.subjectId = id)" title="افزودن درس جدید" class="p-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-400"><l-icon name="plus" cls="w-3.5 h-3.5"></l-icon></button>
+                                    <button v-if="tkData.subjectId" type="button" @click="openSubjectEditModal(tkData.subjectId)" title="ویرایش درس" class="p-2 rounded-xl border border-indigo-500/40 bg-indigo-500/10 text-indigo-400"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon></button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-slate-400 block mb-1">تاریخ:</label>
+                                <input type="date" v-model="tkData.date" aria-label="تاریخ پارت" class="w-full text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl font-mono">
+                            </div>
+                        </div>
+
+                        <!-- مباحث چندانتخابی + افزودن/ویرایش درجا -->
+                        <div v-if="tkData.subjectId">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-slate-400">مبحث / مباحث (چندانتخابی):</span>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" @click="openChapterModal(tkData.subjectId, null, null, id => tkData.chapterIds.push(id))" class="text-xs px-2 py-0.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 font-bold">+ مبحث جدید</button>
+                                    <button v-if="tkData.chapterIds.length === 1" type="button" @click="openChapterModal(tkData.subjectId, tkData.chapterIds[0])" class="text-xs px-2 py-0.5 rounded-lg border border-indigo-500/40 bg-indigo-500/10 text-indigo-400 font-bold">✏️ ویرایش</button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 max-h-24 overflow-y-auto">
+                                <button v-for="c in getFlatSubjectChapters(tkData.subjectId)" :key="c.id" type="button" @click="toggleMultiValue(tkData.chapterIds, c.id)"
+                                        :class="tkData.chapterIds.includes(c.id) ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-800 text-slate-400 border-slate-300 dark:border-slate-700'"
+                                        class="px-2 py-1 rounded-lg text-xs font-bold border transition">{{ c.path }}</button>
+                                <span v-if="!getFlatSubjectChapters(tkData.subjectId).length" class="text-xs text-slate-400">هنوز مبحثی برای این درس نیست.</span>
+                            </div>
+                        </div>
+
+                        <!-- نوع پارت چندانتخابی -->
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 block mb-1">نوع پارت (می‌توانید یکی یا چندتا انتخاب کنید):</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button v-for="pt in PART_TYPE_OPTIONS" :key="pt" type="button" @click="toggleMultiValue(tkData.types, pt)"
+                                        :class="tkData.types.includes(pt) ? 'bg-purple-600 text-white border-purple-500' : 'bg-slate-50 dark:bg-slate-900 text-slate-400 border-slate-300 dark:border-slate-700'"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-bold border transition">{{ pt }}</button>
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 dark:border-slate-700 p-3 bg-slate-50 dark:bg-slate-900/50 rounded-xl space-y-2">
+                            <label class="flex items-center gap-2 cursor-pointer text-xs font-bold">
+                                <input type="checkbox" v-model="tkData.isAllDay" class="accent-indigo-600 rounded">
+                                <span>پارت کلی روز (بدون ساعت دقیق)</span>
+                            </label>
+                            <div v-if="!tkData.isAllDay" class="flex items-center gap-2 font-mono text-xs" dir="ltr">
+                                <input type="time" v-model="tkData.startTime" aria-label="ساعت شروع" class="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 p-1.5 rounded-lg text-center font-bold">
+                                <span>تا</span>
+                                <input type="time" v-model="tkData.endTime" aria-label="ساعت پایان" class="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 p-1.5 rounded-lg text-center font-bold">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label for="tk-tests" class="block text-xs font-bold text-slate-400 mb-1">🎯 هدف تعداد تست:</label>
+                                <input id="tk-tests" type="number" min="0" v-model.number="tkData.targetTests" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2 text-xs font-mono font-bold text-center">
+                            </div>
+                            <div>
+                                <label for="tk-prio" class="block text-xs font-bold text-slate-400 mb-1">اولویت:</label>
+                                <select id="tk-prio" v-model="tkData.priority" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2 text-xs font-bold">
+                                    <option value="عادی">⭐ عادی</option>
+                                    <option value="مهم">🚨 مهم و ضروری</option>
+                                    <option value="تارگت">🎯 هدف اصلی روز</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p v-if="tkError" class="text-xs font-bold text-rose-500">{{ tkError }}</p>
+                    </div>
+
+                    <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-700">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" v-if="tkEditingId" @click="delTPlanner(); taskModOpen=false" class="text-rose-500 text-xs font-bold border border-rose-500/30 hover:bg-rose-500/10 px-3 py-1.5 rounded-xl transition">حذف</button>
+                            <button type="button" v-if="tkEditingId" @click="taskModOpen=false; openPostponeModal(state.planner.find(p => p.id === tkEditingId))" class="text-amber-400 text-xs font-bold border border-amber-500/30 hover:bg-amber-500/10 px-3 py-1.5 rounded-xl transition">⏩ تعویق</button>
+                        </div>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2 rounded-xl transition shadow">ذخیره پارت</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ۲. مودال ثبت گزارش واقعی (Log Session) با +/✏️ و چندانتخابی -->
+        <div v-if="logModOpen" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="logModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-md flex flex-col border border-slate-200 dark:border-slate-700 shadow-2xl max-h-[90vh]" role="dialog" aria-modal="true" aria-label="ثبت گزارش کار">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span :class="lhData.isBreak ? 'text-orange-400' : 'text-emerald-400'">{{ lhData.id ? '✏️ ویرایش پارت ثبت‌شده' : '📝 ثبت گزارش مطالعه (نمایش همزمان در پلنر و تاریخچه)' }}</span>
+                    <button type="button" @click="logModOpen=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+
+                <div class="p-4 space-y-3 overflow-y-auto">
+                    <div class="flex bg-slate-100 dark:bg-slate-900 p-1 rounded-xl text-xs font-bold">
+                        <button type="button" @click="setLogBreakMode(false)" class="flex-1 py-1.5 rounded-lg transition" :class="!lhData.isBreak ? 'bg-white dark:bg-slate-700 shadow-xs text-emerald-400' : 'text-slate-500'">📚 مطالعه / تست</button>
+                        <button type="button" @click="setLogBreakMode(true)" class="flex-1 py-1.5 rounded-lg transition" :class="lhData.isBreak ? 'bg-white dark:bg-slate-700 shadow-xs text-orange-400' : 'text-slate-500'">☕ استراحت</button>
+                    </div>
+
+                    <div v-if="!lhData.isBreak" class="space-y-3">
+                        <div>
+                            <label for="lh-subj" class="text-xs font-bold text-slate-400 block mb-1">درس:</label>
+                            <div class="flex items-center gap-1.5">
+                                <select id="lh-subj" v-model="lhData.subjectId" class="flex-1 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs rounded-xl font-bold">
+                                    <option disabled value="">انتخاب درس...</option>
+                                    <option v-for="s in state.subjects" :key="s.id" :value="s.id">{{ s.emoji }} {{ s.name }}</option>
+                                </select>
+                                <button type="button" @click="quickSubj(id => lhData.subjectId = id)" title="افزودن درس جدید" class="p-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-400"><l-icon name="plus" cls="w-3.5 h-3.5"></l-icon></button>
+                                <button v-if="lhData.subjectId" type="button" @click="openSubjectEditModal(lhData.subjectId)" title="ویرایش درس" class="p-2 rounded-xl border border-indigo-500/40 bg-indigo-500/10 text-indigo-400"><l-icon name="pencil" cls="w-3.5 h-3.5"></l-icon></button>
+                            </div>
+                        </div>
+
+                        <div v-if="lhData.subjectId">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="text-xs font-bold text-slate-400">مبحث / مباحث (چندانتخابی):</span>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" @click="openChapterModal(lhData.subjectId, null, null, id => lhData.chapterIds.push(id))" class="text-xs px-2 py-0.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 font-bold">+ مبحث جدید</button>
+                                    <button v-if="lhData.chapterIds.length === 1" type="button" @click="openChapterModal(lhData.subjectId, lhData.chapterIds[0])" class="text-xs px-2 py-0.5 rounded-lg border border-indigo-500/40 bg-indigo-500/10 text-indigo-400 font-bold">✏️ ویرایش</button>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 p-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 max-h-24 overflow-y-auto">
+                                <button v-for="c in getFlatSubjectChapters(lhData.subjectId)" :key="c.id" type="button" @click="toggleMultiValue(lhData.chapterIds, c.id)"
+                                        :class="lhData.chapterIds.includes(c.id) ? 'bg-indigo-600 text-white border-indigo-500' : 'bg-white dark:bg-slate-800 text-slate-400 border-slate-300 dark:border-slate-700'"
+                                        class="px-2 py-1 rounded-lg text-xs font-bold border transition">{{ c.path }}</button>
+                                <span v-if="!getFlatSubjectChapters(lhData.subjectId).length" class="text-xs text-slate-400">مبحثی ثبت نشده (+ مبحث جدید بزنید)</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 block mb-1">نوع پارت (انتخاب تکی یا چندتایی):</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button v-for="pt in PART_TYPE_OPTIONS" :key="pt" type="button" @click="toggleMultiValue(lhData.types, pt)"
+                                        :class="lhData.types.includes(pt) ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-50 dark:bg-slate-900 text-slate-400 border-slate-300 dark:border-slate-700'"
+                                        class="px-2.5 py-1 rounded-lg text-xs font-bold border transition">{{ pt }}</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label for="lh-dur" class="text-xs font-bold text-slate-400 block mb-1">مدت (دقیقه):</label>
+                                <input id="lh-dur" type="number" v-model.number="lhData.duration" min="1" max="600" class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono font-bold text-center rounded-xl">
+                            </div>
+                            <div>
+                                <label for="lh-tests" class="text-xs font-bold text-slate-400 block mb-1">تعداد تست:</label>
+                                <input id="lh-tests" type="number" v-model.number="lhData.tests" min="0" class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono font-bold text-center rounded-xl">
+                            </div>
+                            <div>
+                                <label for="lh-rate" class="text-xs font-bold text-slate-400 block mb-1">کیفیت:</label>
+                                <select id="lh-rate" v-model.number="lhData.rating" class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-bold rounded-xl text-center">
+                                    <option v-for="r in 10" :key="r" :value="r">{{ r }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-else class="space-y-3">
+                        <div>
+                            <label for="lh-btype" class="text-xs font-bold text-slate-400 block mb-1">علت استراحت:</label>
+                            <select id="lh-btype" v-model="lhData.type" class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs rounded-xl font-bold">
+                                <option>استراحت بین پارت‌های درسی</option>
+                                <option>خواب / استراحت نیمروزی</option>
+                                <option>گوشی / وب‌گردی</option>
+                                <option>غذا و میان‌وعده</option>
+                                <option>امور بیرون از منزل</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="lh-bdur" class="text-xs font-bold text-slate-400 block mb-1">مدت استراحت (دقیقه):</label>
+                            <input id="lh-bdur" type="number" v-model.number="lhData.duration" min="1" class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono font-bold text-center rounded-xl">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                        <div>
+                            <label for="lh-date" class="text-xs font-bold text-slate-400 block mb-1">تاریخ ثبت:</label>
+                            <input id="lh-date" type="date" v-model="lhData.date" class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono rounded-xl">
+                        </div>
+                        <div>
+                            <label for="lh-time" class="text-xs font-bold text-slate-400 block mb-1">ساعت شروع:</label>
+                            <input id="lh-time" type="time" v-model="lhData.startTime" class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono rounded-xl text-center">
+                        </div>
+                    </div>
+                    <p v-if="lhError" class="text-xs font-bold text-rose-500">{{ lhError }}</p>
+                </div>
+
+                <div class="flex justify-end gap-2 p-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" @click="logModOpen=false" class="px-4 py-2 text-xs font-bold text-slate-400">انصراف</button>
+                    <button type="button" @click="saveLogData" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-5 py-2 rounded-xl transition shadow">✅ ذخیره در پلنر و تاریخچه</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ۳. مودال تعویق (Postpone) و ثبت بخش انجام‌شده + انتقال باقی‌مانده -->
+        <div v-if="postponeModOpen && postponeTaskObj" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="postponeModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-md border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-label="تعویق یا انتقال باقی‌مانده پارت">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span class="text-amber-400">⏩ تعویق و انتقال باقی‌مانده پارت</span>
+                    <button type="button" @click="postponeModOpen=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <form @submit.prevent="applyPostpone" class="p-4 space-y-3.5">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 text-xs">
+                        <div class="font-black text-indigo-400">{{ getSubjEmoji(postponeTaskObj.subjectId) }} {{ postponeTaskObj.title }}</div>
+                        <div class="text-slate-400 mt-1">برنامه فعلی: {{ formatDurationLabel(postponeTaskObj.duration) }} | {{ postponeTaskObj.targetTests || 0 }} تست</div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                        <button type="button" @click="postponeForm.mode = 'full'" :class="postponeForm.mode === 'full' ? 'bg-amber-600 text-white border-amber-500' : 'bg-slate-100 dark:bg-slate-900 text-slate-400 border-slate-700'" class="p-2.5 rounded-xl border transition">📦 انتقال کامل پارت</button>
+                        <button type="button" @click="postponeForm.mode = 'partial'" :class="postponeForm.mode === 'partial' ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-slate-100 dark:bg-slate-900 text-slate-400 border-slate-700'" class="p-2.5 rounded-xl border transition">✂️ ثبت بخشی و انتقال مابقی</button>
+                    </div>
+
+                    <div v-if="postponeForm.mode === 'partial'" class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-2.5">
+                        <div class="text-xs font-bold text-emerald-400">چقدر از این پارت را امروز انجام دادید؟</div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label for="pp-mins" class="text-xs text-slate-300 block mb-1">مطالعه (دقیقه):</label>
+                                <input id="pp-mins" type="number" min="0" :max="postponeTaskObj.duration" v-model.number="postponeForm.doneMinutes" class="w-full bg-white dark:bg-slate-900 border dark:border-slate-700 p-2 rounded-xl text-xs font-mono font-bold text-center">
+                            </div>
+                            <div>
+                                <label for="pp-tests" class="text-xs text-slate-300 block mb-1">تست زده‌شده:</label>
+                                <input id="pp-tests" type="number" min="0" v-model.number="postponeForm.doneTests" class="w-full bg-white dark:bg-slate-900 border dark:border-slate-700 p-2 rounded-xl text-xs font-mono font-bold text-center">
+                            </div>
+                            <div>
+                                <label for="pp-rate" class="text-xs text-slate-300 block mb-1">کیفیت:</label>
+                                <input id="pp-rate" type="number" min="1" max="10" v-model.number="postponeForm.rating" class="w-full bg-white dark:bg-slate-900 border dark:border-slate-700 p-2 rounded-xl text-xs font-mono font-bold text-center">
+                            </div>
+                        </div>
+                        <div class="p-2 rounded-xl bg-slate-900/60 text-xs font-bold text-amber-300 flex justify-between">
+                            <span>باقی‌مانده برای انتقال:</span>
+                            <span>{{ formatDurationLabel(postponeSplitPreview.remainingMins) }} | {{ postponeSplitPreview.remainingTests }} تست</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="pp-date" class="text-xs font-bold text-slate-400 block mb-1">انتقال به تاریخ:</label>
+                            <input id="pp-date" type="date" v-model="postponeForm.targetDate" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono">
+                        </div>
+                        <div>
+                            <label for="pp-time" class="text-xs font-bold text-slate-400 block mb-1">ساعت شروع جدید:</label>
+                            <input id="pp-time" type="time" v-model="postponeForm.targetTime" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono text-center">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                        <button type="button" @click="postponeForm.targetDate = PlannerCore.addDays(postponeTaskObj.date, 1)" class="px-2.5 py-1 rounded-lg border border-slate-600 bg-slate-900 text-slate-300 hover:border-indigo-400">فردا</button>
+                        <button type="button" @click="postponeForm.targetDate = PlannerCore.addDays(postponeTaskObj.date, 2)" class="px-2.5 py-1 rounded-lg border border-slate-600 bg-slate-900 text-slate-300 hover:border-indigo-400">پس‌فردا</button>
+                        <button type="button" @click="postponeForm.targetDate = PlannerCore.addDays(postponeTaskObj.date, 7)" class="px-2.5 py-1 rounded-lg border border-slate-600 bg-slate-900 text-slate-300 hover:border-indigo-400">هفته آینده</button>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                        <button type="button" @click="postponeModOpen=false" class="px-4 py-2 text-xs font-bold text-slate-400">انصراف</button>
+                        <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-5 py-2 rounded-xl shadow">تأیید و انتقال</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ۴. مودال پرش به تاریخ خاص (شمسی و میلادی) -->
+        <div v-if="jumpModOpen" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="jumpModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-label="پرش به تاریخ خاص">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span class="text-indigo-400">📅 رفتن به تاریخ دلخواه</span>
+                    <button type="button" @click="jumpModOpen=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <form @submit.prevent="applyJumpDate" class="p-4 space-y-3">
+                    <div>
+                        <div class="text-xs font-bold text-slate-400 mb-1">تاریخ شمسی (سال / ماه / روز):</div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <input type="number" min="1390" max="1420" v-model.number="jumpForm.jy" @change="syncJumpFromJalali" aria-label="سال شمسی" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono text-center">
+                            <select v-model.number="jumpForm.jm" @change="syncJumpFromJalali" aria-label="ماه شمسی" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-bold">
+                                <option v-for="(mn, idx) in JALALI_MONTHS" :key="idx" :value="idx + 1">{{ mn }}</option>
+                            </select>
+                            <input type="number" min="1" max="31" v-model.number="jumpForm.jd" @change="syncJumpFromJalali" aria-label="روز شمسی" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono text-center">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="jump-gdate" class="text-xs font-bold text-slate-400 block mb-1">یا انتخاب از تقویم:</label>
+                        <input id="jump-gdate" type="date" v-model="jumpForm.date" @change="syncJumpFromGregorian" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono">
+                    </div>
+                    <div class="text-xs font-bold text-indigo-400 text-center">{{ getPersianDate(jumpForm.date, true) }}</div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" @click="jumpModOpen=false" class="px-4 py-1.5 text-xs font-bold text-slate-400">انصراف</button>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2 rounded-xl">برو به این تاریخ</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ۵. مودال جزئیات با کلیک روی نمودارهای آنالیز -->
+        <div v-if="drilldown.open" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="drilldown.open=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-lg border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden" role="dialog" aria-modal="true" :aria-label="drilldown.title">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span class="text-cyan-400">{{ drilldown.title }}</span>
+                    <button type="button" @click="drilldown.open=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <div class="p-4 space-y-2 max-h-[65vh] overflow-y-auto">
+                    <div v-if="!drilldown.sessions.length" class="text-center text-xs text-slate-400 py-8">در این بازه موردی ثبت نشده است.</div>
+                    <div v-for="s in drilldown.sessions" :key="s.id" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-xs">
+                        <div>
+                            <div class="font-black text-slate-800 dark:text-white">{{ getSubjEmoji(s.subjectId) }} {{ getSubjectName(s.subjectId) }}
+                                <span v-if="getChaptersSummary(s.subjectId, s.chapterIds, s.chapterId)" class="text-indigo-400 font-bold">({{ getChaptersSummary(s.subjectId, s.chapterIds, s.chapterId) }})</span>
+                            </div>
+                            <div class="text-slate-400 mt-0.5">{{ getPersianDate(s.date) }} • ساعت {{ s.startTime }} • {{ s.duration }} دقیقه • {{ s.tests }} تست • {{ s.type }}</div>
+                        </div>
+                        <button type="button" @click="drilldown.open=false; openLogModal(s)" class="text-indigo-400 hover:bg-indigo-500/10 p-1.5 rounded-lg shrink-0" title="ویرایش"><l-icon name="pencil" cls="w-4 h-4"></l-icon></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ۶. مودال ثبت/ویرایش ژورنال -->
+        <div v-if="journalModOpen" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="journalModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-md border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-label="ثبت یا ویرایش ژورنال">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span class="text-teal-400">{{ journalForm.id ? '✏️ ویرایش ژورنال' : '📓 ثبت یادداشت ژورنال' }}</span>
+                    <button type="button" @click="journalModOpen=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <form @submit.prevent="saveJournalModal" class="p-4 space-y-3 max-h-[80vh] overflow-y-auto">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="date" v-model="journalForm.date" aria-label="تاریخ ژورنال" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-mono">
+                        <select v-model="journalForm.subjectId" aria-label="درس مرتبط" class="bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-bold">
+                            <option value="">-- بدون درس خاص --</option>
+                            <option v-for="s in state.subjects" :key="s.id" :value="s.id">{{ s.emoji }} {{ s.name }}</option>
+                        </select>
+                    </div>
+                    <input v-model="journalForm.tags" placeholder="برچسب (مثلاً: آزمون فصل ۱، مدیریت زمان)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2 rounded-xl text-xs font-bold">
+                    <div>
+                        <label class="text-xs font-bold text-emerald-400 block mb-1">🎉 دستاوردها و نکات مثبت:</label>
+                        <textarea v-model="journalForm.positives" class="w-full h-20 p-2.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-rose-400 block mb-1">⚠️ اشتباهات و نکات نیازمند اصلاح:</label>
+                        <textarea v-model="journalForm.negatives" class="w-full h-20 p-2.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 block mb-1">📝 یادداشت تکمیلی:</label>
+                        <textarea v-model="journalForm.notes" class="w-full h-16 p-2.5 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl resize-none"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" @click="journalModOpen=false" class="px-4 py-1.5 text-xs font-bold text-slate-400">انصراف</button>
+                        <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-5 py-2 rounded-xl">ذخیره ژورنال</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ۷. مودال لایتنر، آزمون، درس، مبحث، Todo، اهداف و دیالوگ -->
+        <div v-if="cardModOpen" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="cardModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-md flex flex-col border border-slate-200 dark:border-slate-700 shadow-2xl" role="dialog" aria-modal="true" aria-label="فلش‌کارت لایتنر">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span class="text-indigo-400">{{ editingCardId ? '✏️ ویرایش فلش‌کارت' : '🧠 افزودن فلش‌کارت جدید' }}</span>
+                    <button type="button" @click="cardModOpen=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <div class="p-4 space-y-3 max-h-[75vh] overflow-y-auto">
+                    <div>
+                        <label for="card-front" class="text-xs font-bold text-slate-400 block mb-1">روی کارت:</label>
+                        <textarea id="card-front" v-model="newCard.front" class="w-full h-20 p-2.5 text-xs bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl resize-none"></textarea>
+                        <div class="flex items-center gap-2 mt-1"><label class="text-xs font-bold text-indigo-400 cursor-pointer hover:underline">🖼️ تصویر روی کارت <input type="file" accept="image/*" @change="onCardImageUpload($event, 'imgF')" hidden></label><button v-if="newCard.imgF" type="button" @click="newCard.imgF = ''" class="text-xs text-rose-400">حذف</button></div>
+                    </div>
+                    <div>
+                        <label for="card-back" class="text-xs font-bold text-slate-400 block mb-1">پشت کارت:</label>
+                        <textarea id="card-back" v-model="newCard.back" class="w-full h-20 p-2.5 text-xs bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl resize-none"></textarea>
+                        <div class="flex items-center gap-2 mt-1"><label class="text-xs font-bold text-indigo-400 cursor-pointer hover:underline">🖼️ تصویر پشت کارت <input type="file" accept="image/*" @change="onCardImageUpload($event, 'imgB')" hidden></label><button v-if="newCard.imgB" type="button" @click="newCard.imgB = ''" class="text-xs text-rose-400">حذف</button></div>
+                    </div>
+                    <p v-if="cardError" class="text-xs font-bold text-rose-500">{{ cardError }}</p>
+                </div>
+                <div class="flex justify-end gap-2 p-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-100 dark:border-slate-700">
+                    <button type="button" @click="cardModOpen=false" class="px-4 py-2 text-xs font-bold text-slate-400">بستن</button>
+                    <button type="button" @click="saveNewCard" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2 rounded-xl">{{ editingCardId ? 'ذخیره تغییرات' : 'افزودن به باکس ۱' }}</button>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="examModOpen" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="examModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-md flex flex-col border border-slate-200 dark:border-slate-700 shadow-2xl" role="dialog" aria-modal="true" aria-label="ثبت یا ویرایش آزمون">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span class="text-indigo-400">{{ examForm.id ? '✏️ ویرایش نتیجه آزمون' : '📝 ثبت نتیجه آزمون و درصد' }}</span>
+                    <button type="button" @click="examModOpen=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <form @submit.prevent="saveExamModal" class="p-4 space-y-3">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="ex-subj" class="text-xs font-bold text-slate-400 block mb-1">درس:</label>
+                            <div class="flex items-center gap-1">
+                                <select id="ex-subj" v-model="examForm.subjectId" class="flex-1 min-w-0 border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs rounded-xl font-bold">
+                                    <option v-for="s in state.subjects" :key="s.id" :value="s.id">{{ s.emoji }} {{ s.name }}</option>
+                                </select>
+                                <button type="button" @click="quickSubj(id => examForm.subjectId = id)" title="درس جدید" class="p-2 rounded-xl border border-emerald-500/40 text-emerald-400"><l-icon name="plus" cls="w-3.5 h-3.5"></l-icon></button>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="ex-date" class="text-xs font-bold text-slate-400 block mb-1">تاریخ آزمون:</label>
+                            <input id="ex-date" type="date" v-model="examForm.date" class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono rounded-xl">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="ex-title" class="text-xs font-bold text-slate-400 block mb-1">عنوان آزمون:</label>
+                        <input id="ex-title" v-model="examForm.title" placeholder="مثلاً آزمون زیست ۵۰ سوالی..." class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-bold rounded-xl">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label for="ex-total" class="text-xs font-bold text-slate-400 block mb-1">تعداد کل سوالات:</label>
+                            <input id="ex-total" type="number" min="1" max="500" v-model.number="examForm.totalQuestions" class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono font-bold text-center rounded-xl">
+                        </div>
+                        <div>
+                            <label for="ex-percent" class="text-xs font-bold text-emerald-400 block mb-1">درصد کسب‌شده (%):</label>
+                            <input id="ex-percent" type="number" step="0.1" min="-33.4" max="100" v-model.number="examForm.percent" class="w-full border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-2 text-xs font-mono font-bold text-center rounded-xl">
+                        </div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-2">
+                        <div class="text-xs font-bold text-slate-400">🧮 محاسبه خودکار درصد از روی صحیح و غلط:</div>
+                        <div class="grid grid-cols-3 gap-2 items-end">
+                            <div><label for="ex-cor" class="text-xs text-emerald-400 block mb-0.5">صحیح</label><input id="ex-cor" type="number" min="0" v-model.number="examCalc.correct" class="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 p-1.5 rounded-lg text-xs font-mono text-center"></div>
+                            <div><label for="ex-wrg" class="text-xs text-rose-400 block mb-0.5">غلط</label><input id="ex-wrg" type="number" min="0" v-model.number="examCalc.wrong" class="w-full bg-white dark:bg-slate-800 border dark:border-slate-700 p-1.5 rounded-lg text-xs font-mono text-center"></div>
+                            <button type="button" @click="applyExamCalc" class="bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 py-1.5 px-2 rounded-lg text-xs font-bold">محاسبه درصد</button>
+                        </div>
+                    </div>
+                    <p v-if="examError" class="text-xs font-bold text-rose-500">{{ examError }}</p>
+                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+                        <button type="button" @click="examModOpen=false" class="px-4 py-2 text-xs font-bold text-slate-400">انصراف</button>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2 rounded-xl shadow">ذخیره آزمون</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div v-if="subjModOpen" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-[55] p-4" @mousedown.self="subjModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-label="ویرایش درس">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span class="text-indigo-400">✏️ ویرایش مشخصات درس</span>
+                    <button type="button" @click="subjModOpen=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <form @submit.prevent="saveSubjectEdit" class="p-4 space-y-3">
+                    <div class="flex gap-2">
+                        <input v-model="subjEditForm.emoji" aria-label="ایموجی درس" class="w-12 text-center bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl p-2 text-sm">
+                        <input v-model="subjEditForm.name" aria-label="نام درس" class="flex-1 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl p-2 text-xs font-bold" required>
+                        <input type="color" v-model="subjEditForm.color" aria-label="رنگ درس" class="w-10 h-9 rounded-xl border dark:border-slate-700 bg-transparent cursor-pointer">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" @click="subjModOpen=false" class="px-4 py-1.5 text-xs font-bold text-slate-400">انصراف</button>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-1.5 rounded-xl">ذخیره</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div v-if="chpModOpen" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-[55] p-4" @mousedown.self="chpModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-label="افزودن یا ویرایش مبحث">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span class="text-indigo-400">{{ chpForm.id ? '✏️ ویرایش مبحث' : (chpForm.parentId ? '↳ افزودن زیرمبحث پله‌ای' : '📖 افزودن مبحث جدید') }}</span>
+                    <button type="button" @click="chpModOpen=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <form @submit.prevent="saveChapterModal" class="p-4 space-y-3">
+                    <div>
+                        <label for="chp-name" class="text-xs font-bold text-slate-400 block mb-1">نام مبحث / فصل:</label>
+                        <input id="chp-name" v-model="chpForm.name" placeholder="مثلاً کتانژانت..." class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2.5 text-xs font-bold" required>
+                    </div>
+                    <div>
+                        <label for="chp-est" class="text-xs font-bold text-slate-400 block mb-1">⏱️ تخمین زمان مطالعه (دقیقه):</label>
+                        <input id="chp-est" type="number" min="5" max="3000" v-model.number="chpForm.estMinutes" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-xl p-2 text-xs font-mono font-bold text-center">
+                    </div>
+                    <label class="flex items-center gap-2 text-xs font-bold cursor-pointer">
+                        <input type="checkbox" v-model="chpForm.bookmarked" class="accent-amber-500">
+                        <span>🔖 افزودن به بوکمارک‌های مهم</span>
+                    </label>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" @click="chpModOpen=false" class="px-4 py-1.5 text-xs font-bold text-slate-400">انصراف</button>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-1.5 rounded-xl">ذخیره مبحث</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div v-if="todoEditModOpen" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="todoEditModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-sm border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-label="ویرایش کار">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span class="text-indigo-400">✏️ ویرایش کار</span>
+                    <button type="button" @click="todoEditModOpen=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <form @submit.prevent="saveTodoEdit" class="p-4 space-y-3">
+                    <input v-model="todoEditForm.text" aria-label="متن کار" class="w-full bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl p-2.5 text-xs font-bold" required>
+                    <select v-model="todoEditForm.priority" aria-label="اولویت کار" class="w-full bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl p-2 text-xs font-bold">
+                        <option v-for="p in state.priorities" :key="p" :value="p">{{ p }}</option>
+                    </select>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" @click="todoEditModOpen=false" class="px-4 py-1.5 text-xs font-bold text-slate-400">انصراف</button>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-1.5 rounded-xl">ذخیره</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div v-if="targetsModOpen" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-50 p-4" @mousedown.self="targetsModOpen=false">
+            <div class="bg-white dark:bg-slate-800 rounded-3xl w-full max-w-md border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden" role="dialog" aria-modal="true" aria-label="تنظیم اهداف مطالعه، تست، آزمون و استمرار">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span class="text-indigo-400">🎯 تنظیم تارگت‌ها و استمرار روزانه</span>
+                    <button type="button" @click="targetsModOpen=false" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <form @submit.prevent="targetsModOpen=false" class="p-4 space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="tg-hrs" class="text-xs font-bold text-slate-400 block mb-1">هدف ساعت روزانه:</label>
+                            <input id="tg-hrs" type="number" step="0.5" min="0" v-model.number="state.targets.dailyHours" class="w-full bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl p-2 text-xs font-mono font-bold text-center">
+                        </div>
+                        <div>
+                            <label for="tg-tst" class="text-xs font-bold text-slate-400 block mb-1">هدف تست روزانه:</label>
+                            <input id="tg-tst" type="number" min="0" v-model.number="state.targets.dailyTests" class="w-full bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl p-2 text-xs font-mono font-bold text-center">
+                        </div>
+                        <div>
+                            <label for="tg-exw" class="text-xs font-bold text-slate-400 block mb-1">هدف تعداد آزمون هفتگی:</label>
+                            <input id="tg-exw" type="number" min="0" v-model.number="state.targets.weeklyExams" class="w-full bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl p-2 text-xs font-mono font-bold text-center">
+                        </div>
+                        <div>
+                            <label for="tg-exp" class="text-xs font-bold text-slate-400 block mb-1">هدف میانگین درصد آزمون (%):</label>
+                            <input id="tg-exp" type="number" min="0" max="100" v-model.number="state.targets.targetExamPercent" class="w-full bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl p-2 text-xs font-mono font-bold text-center">
+                        </div>
+                    </div>
+                    <div class="pt-1 border-t border-slate-100 dark:border-slate-700">
+                        <label for="tg-str" class="text-xs font-bold text-orange-400 block mb-1.5">🔥 هدف استمرار چندروزه (Duolingo Streak Goal):</label>
+                        <div class="flex flex-wrap gap-1.5 items-center">
+                            <button v-for="sg in [3,7,14,30,60,100]" :key="sg" type="button" @click="state.targets.streakGoalDays = sg"
+                                    :class="state.targets.streakGoalDays === sg ? 'bg-orange-600 text-white border-orange-500' : 'bg-slate-100 dark:bg-slate-900 text-slate-400 border-slate-700'"
+                                    class="px-2.5 py-1 rounded-xl text-xs font-bold border transition">{{ sg }} روز</button>
+                            <input id="tg-str" type="number" min="1" v-model.number="state.targets.streakGoalDays" class="w-20 bg-slate-50 dark:bg-slate-900 border dark:border-slate-700 rounded-xl p-1.5 text-xs font-mono font-bold text-center">
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-5 py-2 rounded-xl">ذخیره و بستن</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div v-if="uiDialog.open" class="fixed inset-0 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center z-[60] p-4" @mousedown.self="resolveDialog(false)">
+            <div class="bg-white dark:bg-slate-800 rounded-2xl w-full max-w-sm border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden" role="dialog" aria-modal="true" :aria-label="uiDialog.title">
+                <div class="p-4 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center font-bold text-sm">
+                    <span>{{ uiDialog.title }}</span>
+                    <button type="button" @click="resolveDialog(false)" aria-label="بستن"><l-icon name="x" cls="w-4 h-4 text-slate-400"></l-icon></button>
+                </div>
+                <form @submit.prevent="resolveDialog(true)" class="p-4 space-y-3">
+                    <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300">{{ uiDialog.message }}</p>
+                    <input v-if="uiDialog.mode === 'prompt'" ref="uiPromptInputRef" :type="uiDialog.inputType || 'text'" :step="uiDialog.step || 'any'" v-model="uiDialog.value" class="w-full text-xs font-bold bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 p-2.5 rounded-xl" autofocus>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" v-if="uiDialog.mode !== 'alert'" @click="resolveDialog(false)" class="px-4 py-1.5 text-xs font-bold text-slate-400 hover:bg-slate-700 rounded-xl">انصراف</button>
+                        <button type="submit" :class="uiDialog.danger ? 'bg-rose-600 hover:bg-rose-700' : 'bg-indigo-600 hover:bg-indigo-700'" class="text-white text-xs font-bold px-4 py-1.5 rounded-xl">تأیید</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div v-if="toastMsg" class="fixed bottom-4 left-4 z-[70] bg-slate-900 dark:bg-indigo-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 border border-white/15">
+            <span>{{ toastMsg }}</span>
+        </div>
+    </div>
+
+    <!-- INLINE_CORE_SCRIPT -->
+    <!-- INLINE_APP_SCRIPT -->
+</body>
+</html>
